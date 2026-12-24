@@ -1,648 +1,2256 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0e1116">
-<title>Stream Deck Player</title>
-<style>
-:root{--on:#04251c;--bg:#0e1116;--sf:#171c24;--sf2:#1f2630;--bd:#2b3440;--tx:#e8edf3;--mu:#8a97a8;--ac:#2fd4a6;--er:#ff6b6b}
-[data-th=amoled]{--bg:#000;--sf:#0b0b0b;--sf2:#151515;--bd:#262626}
-[data-th=light]{--bg:#f3f5f8;--sf:#fff;--sf2:#e9edf2;--bd:#d3dae3;--tx:#12171d;--mu:#5d6b7c;--ac:#0f9d75;--on:#fff;--er:#d63c3c}
-[data-th=blue]{--bg:#0a1220;--sf:#111c30;--sf2:#182642;--bd:#27395c;--ac:#4aa3ff;--on:#041428}
-[data-th=purple]{--bg:#120d1c;--sf:#1b1428;--sf2:#261c38;--bd:#3a2d54;--ac:#b27cff;--on:#1d0a36}
-.ov,#toast{color:#fff}.box.fsm .ctl{color:#fff}.box.fsm .ctl .sk{color:#ccc}
-.am .al{display:flex;flex-direction:column;gap:6px;max-height:60%;overflow:auto;width:80%}
-.am .al .btn{width:100%}
-#thp .btn{flex:1 1 auto;padding:8px 10px;min-height:38px;font-size:13px}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden;padding-top:env(safe-area-inset-top)}
-header{display:flex;gap:6px;padding:8px;background:var(--sf);border-bottom:1px solid var(--bd)}
-header button{flex:1;padding:11px 4px;border:0;border-radius:10px;background:transparent;color:var(--mu);font:600 14px inherit;font-family:inherit}
-header button.on{background:var(--ac);color:var(--on)}
-.sec{display:none;flex:1;min-height:0;overflow:auto;padding:12px}
-.sec.on{display:block}
-#s-iptv.on{display:flex;flex-direction:column;overflow:hidden;padding:0}
-button,select,input{font-family:inherit;font-size:15px}
-.btn{background:var(--sf2);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px 14px;min-height:42px}
-.btn.pri{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700}
-.btn.dg{color:var(--er)}
-input[type=text],input[type=url],input[type=search],select{width:100%;background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:11px;min-height:42px}
-.row{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
-.row>*{flex:1}
-.row>.btn{flex:0 0 auto}
-h3{margin:14px 0 6px;font-size:15px;color:var(--mu);font-weight:600}
-.note{font-size:13px;color:var(--mu);background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:12px}
-.note b{color:var(--tx)}
-details summary{cursor:pointer;padding:4px 0;font-weight:600}
-.box{background:#000;border-radius:12px;overflow:hidden;position:relative;display:flex;flex-direction:column;border:1px solid var(--bd)}
-.box .vw{position:relative;aspect-ratio:16/9;background:#000;flex:1;min-height:0}
-.box video{width:100%;height:100%;display:block;background:#000;object-fit:contain}
-.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(0,0,0,.65);text-align:center;padding:16px}
-.ov.show{display:flex}
-.sp{width:38px;height:38px;border:4px solid #fff3;border-top-color:var(--ac);border-radius:50%;animation:r 1s linear infinite}
-@keyframes r{to{transform:rotate(360deg)}}
-.ctl{background:var(--sf);padding:8px}
-.ctl .k{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap;justify-content:space-between}
-.ctl .k button,.ctl .k select{background:var(--sf2);color:var(--tx);border:1px solid var(--bd);border-radius:10px;min-width:42px;height:42px;padding:0 8px}
-.ctl .k .pl{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700;min-width:54px}
-.sk{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mu)}
-.sk input{flex:1;accent-color:var(--ac);height:24px}
-.vol{width:80px;accent-color:var(--ac)}
-.inf{font-size:13px;color:var(--mu);margin:6px 0}
-.box.mini{position:fixed;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));width:min(62vw,280px);z-index:70;box-shadow:0 8px 28px #000a;touch-action:none}
-.box.mini .ctl{display:none}.box.mini .vw{aspect-ratio:16/9;flex:none}
-.mb{display:none;position:absolute;top:4px;right:4px;gap:4px;z-index:3}.mini .mb{display:flex}
-.mb button{width:34px;height:34px;border-radius:50%;border:0;background:#000b;color:#fff;font-size:15px}
-.box.fsm{display:block;position:relative;width:100%;height:100%;border:0;border-radius:0;background:#000}
-.box.fsm .vw{position:absolute!important;inset:0;width:100%!important;height:100%!important;aspect-ratio:auto!important}
-.box.fsm .ctl{position:absolute;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(transparent,#000d);padding-bottom:calc(8px + env(safe-area-inset-bottom));transition:opacity .25s}
-.box.fsm.hid .ctl{opacity:0;pointer-events:none}
-/* iptv */
-.bar{padding:8px;background:var(--sf);border-bottom:1px solid var(--bd)}
-.tabs{display:flex;gap:6px;margin-top:6px}
-.tabs button{flex:1;padding:9px;border:1px solid var(--bd);border-radius:10px;background:var(--sf2);color:var(--mu);font-weight:600}
-.tabs button.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
-#chl{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
-.ch{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--bd);content-visibility:auto;contain-intrinsic-size:56px}
-.ch:active{background:var(--sf2)}
-.ch .n{width:34px;text-align:right;color:var(--mu);font-size:12px}
-.ch .lg{width:42px;height:42px;border-radius:8px;background:var(--sf2);display:grid;place-items:center;overflow:hidden;font-weight:700;color:var(--ac);flex:none}
-.ch .lg img{width:100%;height:100%;object-fit:contain}
-.ch .t{flex:1;min-width:0}
-.ch .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
-.ch .t i{font-style:normal;font-size:12px;color:var(--mu)}
-.fv{background:none;border:0;font-size:24px;color:var(--mu);padding:6px 8px}
-.fv.on{color:#ffcc33}
-.empty{padding:30px 16px;text-align:center;color:var(--mu)}
-#pg{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}
-#pg.on{display:flex}
-.top{display:flex;align-items:center;gap:10px;padding:8px;background:var(--sf);border-bottom:1px solid var(--bd)}
-.top .lg{width:36px;height:36px;border-radius:8px;background:var(--sf2);display:grid;place-items:center;overflow:hidden;font-weight:700;color:var(--ac);flex:none}
-.top .lg img{width:100%;height:100%;object-fit:contain}
-.top .nm{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top button{background:var(--sf2);color:var(--tx);border:1px solid var(--bd);border-radius:10px;min-width:42px;height:42px}
-.top .fv{font-size:22px}
-#pgb{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
-#pgb .box{flex:none}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000d;border:1px solid var(--bd);padding:10px 16px;border-radius:20px;z-index:99;display:none;max-width:90%;font-size:14px}
-@media (orientation:landscape) and (max-height:520px){
- #pgb{flex-direction:row;padding:6px}#pgb .box{flex:1}#pgb .box .vw{aspect-ratio:auto;height:calc(100dvh - 150px)}#pgi{width:32%;overflow:auto}
- header button{padding:6px}.top{padding:4px 8px}
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPTV+ Pro Studio Player</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: #0b0f17;
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    body.light-mode {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    header {
+      background-color: #131a26;
+      border-bottom: 1px solid #273349;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    body.light-mode header {
+      background-color: #ffffff;
+      border-bottom-color: #cbd5e1;
+    }
+
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #3b82f6;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, select, input, textarea, .file-label-btn {
+      background-color: #1b2434;
+      color: #f1f5f9;
+      border: 1px solid #273349;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    body.light-mode button,
+    body.light-mode select,
+    body.light-mode input,
+    body.light-mode textarea,
+    body.light-mode .file-label-btn {
+      background-color: #e2e8f0;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+
+    button, .file-label-btn {
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      user-select: none;
+    }
+
+    .btn-primary {
+      background-color: #3b82f6 !important;
+      color: #ffffff !important;
+      border-color: #3b82f6 !important;
+    }
+
+    .btn-danger {
+      background-color: #ef4444 !important;
+      color: #ffffff !important;
+      border-color: #ef4444 !important;
+    }
+
+    .btn-success {
+      background-color: #10b981 !important;
+      color: #ffffff !important;
+      border-color: #10b981 !important;
+    }
+
+    .btn-warning {
+      background-color: #f59e0b !important;
+      color: #ffffff !important;
+      border-color: #f59e0b !important;
+    }
+
+    .btn-purple {
+      background-color: #8b5cf6 !important;
+      color: #ffffff !important;
+      border-color: #8b5cf6 !important;
+    }
+
+    .toolbar {
+      background-color: #131a26;
+      border-bottom: 1px solid #273349;
+      padding: 10px 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+    }
+
+    body.light-mode .toolbar {
+      background-color: #ffffff;
+      border-bottom-color: #cbd5e1;
+    }
+
+    .row-flex {
+      display: flex;
+      gap: 6px;
+    }
+
+    .row-flex input, .row-flex select {
+      width: 100%;
+    }
+
+    .category-bar {
+      padding: 10px 16px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      border-bottom: 1px solid #273349;
+    }
+
+    body.light-mode .category-bar {
+      border-bottom-color: #cbd5e1;
+    }
+
+    .cat-pill {
+      white-space: nowrap;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+    }
+
+    main {
+      flex: 1;
+      padding: 16px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+    }
+
+    .quick-export-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .quick-export-strip button {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 7px;
+    }
+
+    .channel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 12px;
+    }
+
+    .channel-card {
+      background-color: #131a26;
+      border: 1px solid #273349;
+      border-radius: 12px;
+      padding: 14px 10px;
+      text-align: center;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .channel-card:hover {
+      transform: translateY(-2px);
+      border-color: #3b82f6;
+    }
+
+    body.light-mode .channel-card {
+      background-color: #ffffff;
+      border-color: #cbd5e1;
+    }
+
+    .fav-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: transparent !important;
+      border: none !important;
+      font-size: 1.25rem;
+      padding: 4px;
+      color: #94a3b8;
+    }
+
+    .fav-btn.active {
+      color: #facc15 !important;
+    }
+
+    .ch-logo {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 8px;
+      border-radius: 10px;
+      background-color: #1b2434;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #3b82f6;
+      overflow: hidden;
+    }
+
+    body.light-mode .ch-logo {
+      background-color: #e2e8f0;
+    }
+
+    .ch-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .ch-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .ch-cat {
+      font-size: 0.75rem;
+      opacity: 0.8;
+      background-color: #1b2434;
+      padding: 2px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    body.light-mode .ch-cat {
+      background-color: #e2e8f0;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 10px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .player-modal {
+      background-color: #131a26;
+      border: 1px solid #273349;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 980px;
+      max-height: 96vh;
+      overflow-y: auto;
+    }
+
+    body.light-mode .player-modal {
+      background-color: #ffffff;
+      border-color: #cbd5e1;
+    }
+
+    .player-header {
+      padding: 10px 14px;
+      background-color: #1b2434;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #273349;
+    }
+
+    body.light-mode .player-header {
+      background-color: #e2e8f0;
+      border-bottom-color: #cbd5e1;
+    }
+
+    .video-container {
+      position: relative;
+      background: #000;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 55vh;
+      overflow: hidden;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      background: #000;
+    }
+
+    .video-overlay-controls {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .video-container.show-overlay .video-overlay-controls,
+    .video-container:hover .video-overlay-controls {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .ov-btn {
+      background: rgba(15, 23, 42, 0.78) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      border-radius: 50px !important;
+      padding: 10px 14px !important;
+      font-size: 0.9rem !important;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .ov-btn.ov-play {
+      padding: 13px 18px !important;
+      font-size: 1.1rem !important;
+      background: rgba(59, 130, 246, 0.88) !important;
+      border-color: #60a5fa !important;
+    }
+
+    .transport-bar {
+      padding: 9px 14px;
+      background-color: #161f2e;
+      border-top: 1px solid #273349;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    body.light-mode .transport-bar {
+      background-color: #f1f5f9;
+      border-top-color: #cbd5e1;
+    }
+
+    .transport-bar button {
+      min-width: 82px;
+      padding: 8px 13px;
+      font-size: 0.88rem;
+      border-radius: 22px;
+    }
+
+    .transport-bar .play-pause-main {
+      min-width: 110px;
+      font-size: 0.95rem;
+    }
+
+    .volume-boost-bar {
+      padding: 9px 14px;
+      background-color: #111824;
+      border-top: 1px solid #273349;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    body.light-mode .volume-boost-bar {
+      background-color: #e2e8f0;
+      border-top-color: #cbd5e1;
+    }
+
+    .vol-slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .vol-slider {
+      flex: 1;
+      height: 7px;
+      accent-color: #3b82f6;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .vol-slider.boosted {
+      accent-color: #f59e0b;
+    }
+
+    .vol-badge {
+      min-width: 56px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background-color: #1b2434;
+      color: #38bdf8;
+      border: 1px solid #273349;
+    }
+
+    .vol-badge.boost-active {
+      background-color: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border-color: #f59e0b;
+    }
+
+    body.light-mode .vol-badge {
+      background-color: #ffffff;
+      color: #0284c7;
+      border-color: #cbd5e1;
+    }
+
+    .vol-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .vol-presets button {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+
+    .player-controls-bar {
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      border-top: 1px solid #273349;
+    }
+
+    body.light-mode .player-controls-bar {
+      border-top-color: #cbd5e1;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .dialog-box {
+      background-color: #131a26;
+      border: 1px solid #273349;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    body.light-mode .dialog-box {
+      background-color: #ffffff;
+      border-color: #cbd5e1;
+    }
+
+    .form-row {
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-row label {
+      font-size: 0.84rem;
+      opacity: 0.85;
+      font-weight: 600;
+    }
+
+    .playlist-list {
+      margin-top: 12px;
+      border: 1px solid #273349;
+      border-radius: 8px;
+    }
+
+    body.light-mode .playlist-list {
+      border-color: #cbd5e1;
+    }
+
+    .playlist-item {
+      padding: 10px;
+      border-bottom: 1px solid #273349;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    body.light-mode .playlist-item {
+      border-bottom-color: #cbd5e1;
+    }
+
+    .playlist-item:last-child {
+      border-bottom: none;
+    }
+
+    .export-preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .export-preset-grid button {
+      padding: 8px 6px;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    .m3u-preview-box {
+      font-family: monospace;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .status-toast {
+      position: fixed;
+      bottom: 20px;
+      left: 16px;
+      right: 16px;
+      max-width: 420px;
+      margin: 0 auto;
+      background-color: #3b82f6;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      text-align: center;
+      z-index: 300;
+      display: none;
+    }
+
+    .rec-badge {
+      display: none;
+      background-color: #ef4444;
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      margin-left: 8px;
+    }
+
+    .rec-badge.active {
+      display: inline-block;
+    }
+
+    .ch-index-badge {
+      font-size: 0.78rem;
+      opacity: 0.75;
+      margin-left: 6px;
+      font-weight: normal;
+    }
+
+    @media (max-width: 560px) {
+      .transport-bar button {
+        min-width: auto;
+        padding: 7px 10px;
+        font-size: 0.82rem;
+      }
+      .video-overlay-controls {
+        gap: 6px;
+      }
+      .ov-btn {
+        padding: 8px 10px !important;
+        font-size: 0.78rem !important;
+      }
+      .export-preset-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
-<header>
- <button data-t="local" class="on">📁 वीडियो फाइल</button>
- <button data-t="url">🔗 URL</button>
- <button data-t="iptv">📺 IPTV</button>
- <button id="thb" title="Theme" style="flex:0 0 auto;padding:11px 12px">🎨</button>
-</header>
-<div id="thp" class="bar" style="display:none"><div class="row" style="margin:0"><button class="btn" data-th="dark">🌙 Dark</button><button class="btn" data-th="amoled">⚫ AMOLED</button><button class="btn" data-th="light">☀️ Light</button><button class="btn" data-th="blue">🔵 Blue</button><button class="btn" data-th="purple">🟣 Purple</button></div></div>
 
-<section class="sec on" id="s-local">
- <div class="row"><button class="btn pri" id="pick">फाइल चुनें</button></div>
- <input type="file" id="file" accept="video/*,.mkv,.avi,.mov,.m4v,.3gp,.webm,.ogv,.ogg,.mp4,.ts,.flv" hidden>
- <div id="lp"></div>
- <div class="inf" id="lf">कोई फाइल नहीं चुनी गई।</div>
- <div class="note">
-  <details><summary>कौन से फॉर्मेट चलेंगे? (सच्ची जानकारी)</summary>
-  <p><b>आम तौर पर Android Chrome में Native:</b> MP4 (H.264/AAC), M4V, WebM (VP8/VP9), 3GP (H.264/AAC), OGG/OGV (Theora, कुछ डिवाइस पर)। MOV चलता है अगर अंदर H.264/AAC हो।</p>
-  <p><b>Native नहीं (सिर्फ HTML से नहीं चलेंगे):</b> AVI और अधिकतर MKV (खासकर DivX/Xvid, HEVC, AC3/DTS ऑडियो वाले)। MKV में अगर H.264+AAC है तो कई बार चल जाता है, पर गारंटी नहीं। इनके लिए MX Player/VLC जैसा ऐप या वीडियो को MP4 में कन्वर्ट करना होगा। इस ऐप में ऐसा कोई library नहीं है जो इन्हें डिकोड करे, इसलिए मैं यह दावा नहीं करता।</p>
-  <p><b>Library से:</b> HLS (.m3u8) → hls.js, MPEG-DASH (.mpd) → dash.js (दोनों इंटरनेट से लोड होते हैं)। चलने से पहले ऐप फॉर्मेट जाँचकर आपको बताता है।</p>
-  </details>
- </div>
-</section>
+  <header>
+    <div class="brand">📺 IPTV+ Studio</div>
+    <div class="header-actions">
+      <button type="button" class="btn-primary" onclick="openPlaylistModal()">➕ Playlists</button>
+      <button type="button" class="btn-purple" onclick="openExportM3uModal('playlist')">📥 Export M3U</button>
+      <label class="file-label-btn btn-success" for="offlineFileInput">📂 Offline Video / M3U</label>
+      <input type="file" id="offlineFileInput" accept="video/*,audio/*,.mp4,.mkv,.webm,.avi,.mov,.flv,.3gp,.ts,.m4v,.m3u,.m3u8" multiple style="display:none" onchange="handleOfflineFiles(this, false)" />
+      <button type="button" class="btn-warning" onclick="openDirectOfflinePlayer()">🎬 Offline Player</button>
+      <button type="button" id="favFilterBtn" onclick="toggleFavFilter()">⭐ Fav (<span id="favCount">0</span>)</button>
+      <button type="button" id="themeBtn" onclick="toggleTheme()">☀️ Light</button>
+    </div>
+  </header>
 
-<section class="sec" id="s-url">
- <input type="url" id="u" placeholder="https://example.com/video.mp4 / .m3u8 / .mpd" autocomplete="off">
- <div class="row">
-  <select id="ut"><option value="">ऑटो पहचान</option><option value="file">Direct वीडियो (MP4/WebM…)</option><option value="hls">HLS (.m3u8)</option><option value="dash">DASH (.mpd)</option></select>
- </div>
- <div class="row">
-  <button class="btn pri" id="uplay">▶ Play URL</button>
-  <button class="btn" id="uretry">↻ Retry</button>
-  <button class="btn" id="uclear">✕ Clear</button>
-  <button class="btn" id="udl">⬇ Download</button>
- </div>
- <div id="up"></div>
- <div class="inf" id="uf"></div>
- <div class="note">हर URL वीडियो नहीं होता। वेबपेज (जैसे YouTube लिंक) नहीं चलेंगे। कई सर्वर CORS या hotlink रोकते हैं, तब Error आएगा। Download तभी होगा जब सर्वर अनुमति दे; वरना वीडियो नए टैब में खुलेगा।</div>
-</section>
-
-<section class="sec" id="s-iptv">
- <div class="bar">
-  <div class="row" style="margin:0">
-   <select id="pls"></select>
+  <div class="toolbar">
+    <div class="row-flex">
+      <select id="playlistSelect" onchange="changePlaylist(this.value)"></select>
+    </div>
+    <div class="row-flex">
+      <input type="text" id="searchInput" placeholder="🔍 Search channel or offline video..." oninput="renderChannels()" />
+    </div>
+    <div class="row-flex">
+      <input type="text" id="quickUrlInput" placeholder="⚡ Paste .m3u8 / .mp4 URL..." />
+      <button type="button" class="btn-primary" onclick="playQuickUrl()">▶ Play</button>
+    </div>
   </div>
-  <div class="row" style="margin:6px 0 0">
-   <button class="btn pri" id="pload">Load</button>
-   <button class="btn" id="pfree">🌐 Free</button>
-   <button class="btn" id="padd">+ नई</button>
-   <button class="btn" id="pren">नाम बदलें</button>
-   <button class="btn dg" id="pdel">Delete</button>
+
+  <div class="category-bar" id="categoryBar"></div>
+
+  <main>
+    <div class="stats-bar">
+      <span id="channelStats" style="opacity:0.85;">Loading channels...</span>
+      <div class="quick-export-strip">
+        <span style="opacity:0.75; font-size:0.8rem;">M3U Download:</span>
+        <button type="button" onclick="quickDownloadM3u('playlist')" title="Poori Playlist ki .m3u file download karein">📋 Playlist</button>
+        <button type="button" onclick="quickDownloadM3u('category')" title="Chuni hui Category ki .m3u file download karein">📂 Category</button>
+        <button type="button" onclick="quickDownloadM3u('favorites')" title="Favorite Channels ki .m3u file download karein">⭐ Favorites</button>
+      </div>
+    </div>
+    <div class="channel-grid" id="channelGrid"></div>
+  </main>
+
+  <!-- Video Player Modal -->
+  <div class="modal-overlay" id="playerModal">
+    <div class="player-modal">
+      <div class="player-header">
+        <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+          <strong id="playerTitle">Channel</strong>
+          <span class="ch-index-badge" id="playerPosBadge"></span>
+          <span class="rec-badge" id="recBadge">REC <span id="recTimer">00:00</span></span>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <label class="file-label-btn btn-success" for="inPlayerFileInput" style="padding:6px 10px; font-size:0.8rem;" title="Player ke andar se direct Offline Video chunein">📂 Open Local Video</label>
+          <input type="file" id="inPlayerFileInput" accept="video/*,audio/*,.mp4,.mkv,.webm,.avi,.mov,.3gp,.ts,.m4v" multiple style="display:none" onchange="handleOfflineFiles(this, true)" />
+          <button type="button" class="btn-danger" onclick="closePlayer()">✖ Close</button>
+        </div>
+      </div>
+
+      <div class="video-container show-overlay" id="videoBox" onclick="pokeVideoOverlay()">
+        <video id="videoPlayer" controls playsinline></video>
+
+        <!-- On-Screen Touch Overlay Buttons -->
+        <div class="video-overlay-controls" onclick="event.stopPropagation()">
+          <button type="button" class="ov-btn" onclick="playAdjacentChannel(-1)" title="Pichhla Channel/Video">⏮ Prev</button>
+          <button type="button" class="ov-btn" onclick="seekVideo(-10)" title="10s Piche">⏪ -10s</button>
+          <button type="button" class="ov-btn ov-play" id="overlayPlayBtn" onclick="togglePlayPause()" title="Play / Pause">⏸ Pause</button>
+          <button type="button" class="ov-btn" onclick="seekVideo(10)" title="10s Aage">⏩ +10s</button>
+          <button type="button" class="ov-btn" onclick="playAdjacentChannel(1)" title="Agla Channel/Video">⏭ Next</button>
+        </div>
+      </div>
+
+      <!-- Dedicated Transport Bar -->
+      <div class="transport-bar">
+        <button type="button" onclick="playAdjacentChannel(-1)" title="Pichhla Channel (Previous)">⏮ Pichhla Ch</button>
+        <button type="button" onclick="seekVideo(-10)" title="10 Seconds Piche">⏪ -10s</button>
+        <button type="button" class="btn-primary play-pause-main" id="mainPlayPauseBtn" onclick="togglePlayPause()">⏸ Pause</button>
+        <button type="button" onclick="seekVideo(10)" title="10 Seconds Aage">⏩ +10s</button>
+        <button type="button" onclick="playAdjacentChannel(1)" title="Agla Channel (Next)">⏭ Agla Ch</button>
+      </div>
+
+      <!-- Volume Control & Up to 400% Volume Booster Bar -->
+      <div class="volume-boost-bar">
+        <div class="vol-slider-wrap">
+          <button type="button" id="muteBtn" onclick="toggleMute()" title="Mute / Unmute" style="padding:6px 10px;">🔊</button>
+          <input type="range" id="volRange" class="vol-slider" min="0" max="400" step="5" value="100" oninput="setAppVolume(this.value)" />
+          <span class="vol-badge" id="volValueBadge">100%</span>
+        </div>
+        <div class="vol-presets">
+          <span style="font-size:0.78rem; opacity:0.8;">Boost:</span>
+          <button type="button" onclick="setAppVolume(100)">100%</button>
+          <button type="button" onclick="setAppVolume(150)">150%</button>
+          <button type="button" class="btn-warning" onclick="setAppVolume(200)">🚀 200%</button>
+          <button type="button" class="btn-warning" onclick="setAppVolume(300)">🔥 300%</button>
+          <button type="button" class="btn-danger" onclick="setAppVolume(400)">⚡ 400%</button>
+        </div>
+      </div>
+
+      <div class="player-controls-bar">
+        <div class="ctrl-group">
+          <button type="button" id="modalFavBtn" onclick="toggleCurrentFav()">☆ Favorite</button>
+          <button type="button" id="recBtn" class="btn-danger" onclick="toggleRecording()">⏺ Record</button>
+          <button type="button" onclick="takeSnapshot()">📸 Snapshot</button>
+          <select id="speedSelect" onchange="changePlaybackSpeed(this.value)" title="Video Speed">
+            <option value="0.5">🐢 0.5x</option>
+            <option value="0.75">0.75x</option>
+            <option value="1" selected>⚡ 1x Normal</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">🚀 2x</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <select id="audioSelect" onchange="switchAudio(this.value)" title="Switch Audio Track / Language">
+            <option value="-1">🔊 Audio: Track 1</option>
+          </select>
+          <select id="audioModeSelect" onchange="switchStereoChannel(this.value)" title="Dual-Audio Left/Right Channel">
+            <option value="stereo">🎧 Mode: Stereo</option>
+            <option value="left">🎧 Left Audio (Lang 1)</option>
+            <option value="right">🎧 Right Audio (Lang 2)</option>
+          </select>
+          <select id="subSelect" onchange="switchSub(this.value)">
+            <option value="-1">💬 Sub: Off</option>
+          </select>
+          <select id="qualSelect" onchange="switchQuality(this.value)">
+            <option value="-1">⚙️ Quality: Auto</option>
+          </select>
+          <button type="button" onclick="togglePiP()">🖼️ PiP</button>
+          <button type="button" onclick="toggleFull()">⛶ Fullscreen</button>
+        </div>
+      </div>
+    </div>
   </div>
-  <div id="prs" style="display:none"></div>
-  <div id="addf" style="display:none"><div class="inf" style="margin:6px 0 0">सपोर्टेड: M3U/M3U8, PLS, XSPF, ASX, JSON (name+url), सादी URL लिस्ट, और Xtream <code>player_api.php?username=…&amp;password=…</code> लिंक।</div>
-   <div class="row"><input type="text" id="pn" placeholder="Playlist का नाम"></div>
-   <div class="row"><input type="url" id="pu" placeholder="Playlist URL (M3U, PLS, XSPF, JSON, Xtream)"></div>
-   <div class="row">
-    <button class="btn pri" id="psave">Save + Load</button>
-    <button class="btn" id="pimp">📁 फाइल Import</button>
-   </div>
-   <input type="file" id="pf" accept=".m3u,.m3u8,.pls,.xspf,.json,.xml,.asx,.txt,*/*" hidden>
+
+  <!-- Playlist Manager Modal -->
+  <div class="modal-overlay" id="playlistModal">
+    <div class="dialog-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3>📋 Manage Playlists</h3>
+        <button type="button" onclick="closePlaylistModal()">✖</button>
+      </div>
+
+      <div class="form-row">
+        <label>1. Playlist Name</label>
+        <input type="text" id="plNameInput" placeholder="e.g. Hindi / Sports TV" />
+      </div>
+
+      <div class="form-row">
+        <label>2. M3U / M3U8 URL Link</label>
+        <input type="text" id="plUrlInput" placeholder="https://iptv-org.github.io/iptv/languages/hin.m3u" />
+      </div>
+
+      <div class="form-row">
+        <label>3. OR Choose Local .M3U File</label>
+        <input type="file" id="plFileInput" />
+      </div>
+
+      <div class="form-row">
+        <label>4. OR Paste M3U Text / Stream Links</label>
+        <textarea id="plRawInput" rows="3" placeholder="#EXTM3U"></textarea>
+      </div>
+
+      <button type="button" class="btn-primary" style="width:100%;" onclick="saveNewPlaylist()">💾 Save & Load Playlist</button>
+
+      <div class="playlist-list" id="savedPlaylists"></div>
+    </div>
   </div>
-  <div class="tabs"><button data-ft="all" class="on">सभी चैनल</button><button data-ft="fav">★ Favorites</button></div>
-  <div class="row" id="fexp" style="display:none;margin:6px 0 0"><button class="btn pri" id="fdl" style="flex:1 1 auto">⬇ Favorites की M3U फाइल बनाएँ और Download करें</button></div>
-  <div class="row" style="margin:6px 0 0"><input type="search" id="q" placeholder="🔍 चैनल या ग्रुप का नाम खोजें…" autocomplete="off"><button class="btn" id="qc">✕</button></div>
-  <div class="row" style="margin:6px 0 0"><select id="grp"><option value="">सभी ग्रुप</option></select><button class="btn" id="pexp">⬇ Playlist Download</button></div>
-  <div class="inf" id="cnt" style="margin:4px 0 0"></div>
- </div>
- <div id="chl"></div>
-</section>
 
-<div id="pg">
- <div class="top">
-  <button id="pb">←</button>
-  <div class="lg" id="plg"></div>
-  <div class="nm" id="pnm"></div>
-  <button class="fv" id="pfv">☆</button>
- </div>
- <div id="pgb"><div id="ip" style="flex:1"></div><div id="pgi"><div class="inf" id="pin"></div><div class="row"><button class="btn" id="pdl">⬇ Download</button><button class="btn" id="prec">⏺ Record</button></div></div></div>
-</div>
-<div id="toast"></div>
+  <!-- Create & Download M3U File Modal (Playlist / Category / Favorites) -->
+  <div class="modal-overlay" id="exportM3uModal">
+    <div class="dialog-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3>📥 M3U File Banayein & Download Karein</h3>
+        <button type="button" onclick="closeExportModal()">✖</button>
+      </div>
 
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/dashjs/4.7.4/dash.all.min.js"></script>
-<script>
-"use strict";
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},
- set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("स्टोरेज भर गया या बंद है");return false}}};
-let tt;function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",2600)}
-const fmt=s=>{if(!isFinite(s))return"LIVE";s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(c).padStart(2,"0")};
+      <div class="export-preset-grid">
+        <button type="button" id="expTabPlaylist" class="btn-primary" onclick="selectExportMode('playlist')">📋 Full Playlist</button>
+        <button type="button" id="expTabCategory" onclick="selectExportMode('category')">📂 Category List</button>
+        <button type="button" id="expTabFavorites" onclick="selectExportMode('favorites')">⭐ Favorites (<span id="expFavBadge">0</span>)</button>
+      </div>
 
-/* ---------- engine ---------- */
-function detach(v){
- if(v._e){try{v._e.destroy?v._e.destroy():v._e.reset()}catch(e){}v._e=null}
- v.pause();v.removeAttribute("src");v.load();
-}
-function attach(v,url,hint,onErr){
- detach(v);
- const t=hint||(/\.m3u8(\?|#|$)/i.test(url)?"hls":/\.mpd(\?|#|$)/i.test(url)?"dash":"file");
- if(t==="hls"){
-  if(window.Hls&&Hls.isSupported()){
-   const h=new Hls({enableWorker:true});v._e=h;
-   h.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal){if(d.type===Hls.ErrorTypes.NETWORK_ERROR)onErr("नेटवर्क/CORS Error: स्ट्रीम लोड नहीं हुई");else if(d.type===Hls.ErrorTypes.MEDIA_ERROR){try{h.recoverMediaError();return}catch(x){}onErr("मीडिया Error")}else onErr("HLS Error: "+d.details)}});
-   h.loadSource(url);h.attachMedia(v);
-  }else if(v.canPlayType("application/vnd.apple.mpegurl"))v.src=url;
-  else{onErr("HLS Library लोड नहीं हुई (इंटरनेट चाहिए) और ब्राउज़र HLS सपोर्ट नहीं करता");return}
- }else if(t==="dash"){
-  if(window.dashjs){
-   const p=dashjs.MediaPlayer().create();v._e=p;
-   p.on("error",e=>onErr("DASH Error: "+((e.error&&e.error.message)||"स्ट्रीम नहीं चली")));
-   p.initialize(v,url,true);
-  }else{onErr("dash.js लोड नहीं हुई (इंटरनेट चाहिए)");return}
- }else v.src=url;
- const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});
-}
+      <div class="form-row" id="expCategoryRow" style="display:none;">
+        <label>Category Chunein:</label>
+        <select id="expCategorySelect" onchange="refreshM3uPreview()"></select>
+      </div>
 
-function albl(name,lang,i){
- let l=name||"";
- try{if(lang){const n=new Intl.DisplayNames(["hi","en"],{type:"language"}).of(lang);if(n&&n!==lang)l=(l&&l.toLowerCase()!==n.toLowerCase()?n+" — "+l:n)}}catch(e){}
- return l||lang||"Track "+(i+1);
-}
-function getAud(v){
- const e=v._e;
- if(e&&e.audioTracks&&window.Hls&&e instanceof Hls)return e.audioTracks.map((t,i)=>({label:albl(t.name,t.lang,i),on:e.audioTrack===i,h:i}));
- if(e&&e.getTracksFor){try{const cur=e.getCurrentTrackFor("audio");return e.getTracksFor("audio").map((t,i)=>({label:albl((t.labels&&t.labels[0]&&(t.labels[0].text||t.labels[0]))||"",t.lang,i),on:!!cur&&t.id===cur.id&&t.index===cur.index,d:t}))}catch(x){return[]}}
- if(v.audioTracks&&v.audioTracks.length)return[...v.audioTracks].map((t,i)=>({label:albl(t.label,t.language,i),on:t.enabled,n:i}));
- return[];
-}
-function setAud(v,x){
- const e=v._e;
- if(x.h!=null)e.audioTrack=x.h;else if(x.d)e.setCurrentTrack(x.d);else if(x.n!=null)[...v.audioTracks].forEach((t,i)=>t.enabled=i===x.n);
-}
-/* ---------- reusable player ---------- */
-function mkPlayer(host,opt){
- opt=opt||{};
- host.innerHTML=`<div class="box"><div class="vw"><video playsinline webkit-playsinline preload="metadata"></video>
- <div class="ov ld"><div class="sp"></div><div>लोड हो रहा है…</div></div>
- <div class="ov er"><div style="font-size:30px">⚠️</div><div class="em"></div><button class="btn pri rt">↻ Retry</button></div><div class="ov am"><b>ऑडियो भाषा चुनें</b><div class="al"></div><button class="btn amc">बंद करें</button></div><div class="mb"><button class="mp">⏯</button><button class="mx">⤢</button><button class="mc">✕</button></div></div>
- <div class="ctl"><div class="sk"><span class="ct">0:00</span><input type="range" class="sb" min="0" max="1000" value="0"><span class="du">0:00</span></div>
- <div class="k">
-  ${opt.nav?'<button class="pv" title="पिछला">⏮</button>':''}
-  <button class="rw" title="-10s">⏪</button><button class="pl">▶</button><button class="fw" title="+10s">⏩</button>
-  ${opt.nav?'<button class="nx" title="अगला">⏭</button>':''}
-  <button class="mu">🔊</button><input type="range" class="vol" min="0" max="1" step="0.05" value="1">
-  <select class="sp2"><option>0.25</option><option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>1.75</option><option>2</option></select>
-  <button class="au" title="ऑडियो भाषा">🌐</button><button class="pp" title="मिनी प्लेयर (PiP)">⧉</button><button class="fs" title="Fullscreen">⛶</button>
- </div></div></div>`;
- const q=s=>host.querySelector(s),v=q("video"),box=q(".box"),ld=q(".ld"),er=q(".er");
- const P={v,box,url:"",hint:"",onInfo:null,onRetry:null,onEnd:null};
- const loading=b=>ld.classList.toggle("show",b);
- P.fail=m=>{loading(false);q(".em").textContent=m;er.classList.add("show")};
- P.load=(url,hint)=>{q(".am").classList.remove("show");P.url=url;P.hint=hint||"";er.classList.remove("show");loading(true);attach(v,url,hint,P.fail)};
- P.stop=()=>{detach(v);loading(false);er.classList.remove("show");q(".pl").textContent="▶";q(".du").textContent="0:00";q(".ct").textContent="0:00";q(".sb").value=0};
- q(".rt").onclick=()=>P.onRetry?P.onRetry():P.url&&P.load(P.url,P.hint);
- const pl=q(".pl");
- pl.onclick=()=>{if(!v.src&&!v._e)return;v.paused?v.play().catch(()=>{}):v.pause()};
- const isFs=()=>(document.fullscreenElement||document.webkitFullscreenElement)===box;
- let ht;const showC=()=>{box.classList.remove("hid");clearTimeout(ht);if(isFs()&&!v.paused)ht=setTimeout(()=>box.classList.add("hid"),3000)};
- const onFs=()=>{const f=isFs();box.classList.toggle("fsm",f);box.classList.remove("hid");clearTimeout(ht);if(f)showC()};
- document.addEventListener("fullscreenchange",onFs);document.addEventListener("webkitfullscreenchange",onFs);
- q(".ctl").addEventListener("click",showC);q(".ctl").addEventListener("input",showC);
- v.onclick=()=>{if(P.moved){P.moved=false;return}if(isFs()){if(box.classList.contains("hid"))showC();else{clearTimeout(ht);box.classList.add("hid")}}else pl.onclick()};
- v.onplay=()=>{pl.textContent="⏸";showC();
-  try{const ms=navigator.mediaSession;ms.metadata=new MediaMetadata({title:P.title||"Stream Deck Player"});
-   ms.setActionHandler("play",()=>v.play());ms.setActionHandler("pause",()=>v.pause());
-   if(opt.nav){ms.setActionHandler("previoustrack",()=>opt.nav(-1));ms.setActionHandler("nexttrack",()=>opt.nav(1))}}catch(e){}};v.onpause=()=>{pl.textContent="▶";showC()};
- v.onwaiting=()=>{if(v.src||v._e)loading(true)};
- v.oncanplay=v.onplaying=()=>{loading(false);er.classList.remove("show")};
- v.onloadedmetadata=()=>{q(".du").textContent=fmt(v.duration);q(".sb").disabled=!isFinite(v.duration);P.onInfo&&P.onInfo(v)};
- v.onresize=()=>P.onInfo&&P.onInfo(v);
- v.ondurationchange=()=>q(".du").textContent=fmt(v.duration);
- v.onerror=()=>{const c=v.error?v.error.code:0;if(!v.src&&!v._e)return;P.fail(c===4?"यह फॉर्मेट/कोडेक या लिंक ब्राउज़र में सपोर्टेड नहीं है":c===2?"नेटवर्क Error: वीडियो लोड नहीं हुआ":c===3?"वीडियो डिकोड नहीं हो सका (खराब फाइल या कोडेक)":"वीडियो नहीं चल सका")};
- v.onended=()=>{pl.textContent="▶";P.onEnd&&P.onEnd()};
- let drag=false;const sb=q(".sb");
- v.ontimeupdate=()=>{q(".ct").textContent=fmt(v.currentTime);if(!drag&&isFinite(v.duration))sb.value=v.currentTime/v.duration*1000};
- sb.oninput=()=>{drag=true;q(".ct").textContent=fmt(sb.value/1000*v.duration)};
- sb.onchange=()=>{if(isFinite(v.duration))v.currentTime=sb.value/1000*v.duration;drag=false};
- const seek=d=>{if(isFinite(v.duration))v.currentTime=Math.max(0,Math.min(v.duration,v.currentTime+d));else toast("लाइव स्ट्रीम में सीक नहीं")};
- q(".rw").onclick=()=>seek(-10);q(".fw").onclick=()=>seek(10);
- const vo=q(".vol"),mu=q(".mu");
- vo.oninput=()=>{v.volume=+vo.value;v.muted=v.volume===0};
- mu.onclick=()=>v.muted=!v.muted;
- v.onvolumechange=()=>{mu.textContent=v.muted||v.volume===0?"🔇":"🔊";vo.value=v.muted?0:v.volume};
- q(".sp2").onchange=e=>v.playbackRate=+e.target.value;
- let ph=null,dx=0,dy=0,dr=false;P.mini=false;P.moved=false;
- P.miniOn=()=>{
-  if(P.mini)return;
-  const was=!v.paused;
-  try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
-  ph=document.createElement("div");ph.style.height=box.offsetHeight+"px";
-  box.parentNode.insertBefore(ph,box);document.body.appendChild(box);
-  box.classList.add("mini");P.mini=true;
-  if(was)v.play().catch(()=>{});
-  toast("मिनी प्लेयर चालू: खींचकर हिलाएँ, ⤢ से बड़ा करें");
-  if(P.onMiniOn)P.onMiniOn();
- };
- P.miniOff=()=>{
-  if(!P.mini)return;
-  const was=!v.paused;
-  box.classList.remove("mini");box.style.cssText="";
-  if(ph&&ph.parentNode)ph.replaceWith(box);else if(host)host.appendChild(box);
-  ph=null;P.mini=false;
-  if(was)v.play().catch(()=>{});
- };
- q(".pp").onclick=()=>{
-  if(P.mini){P.miniOff();if(P.onExpand)P.onExpand();return}
-  if(!v.src&&!v._e){toast("पहले वीडियो चलाएँ");return}
-  P.miniOn();
- };
- q(".mp").onclick=e=>{e.stopPropagation();pl.onclick()};
- q(".mx").onclick=e=>{e.stopPropagation();P.miniOff();if(P.onExpand)P.onExpand()};
- q(".mc").onclick=e=>{e.stopPropagation();P.miniOff();P.stop()};
- box.addEventListener("pointerdown",e=>{if(!P.mini||e.target.closest("button"))return;const r=box.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;dr=true;P.moved=false;try{box.setPointerCapture(e.pointerId)}catch(x){}});
- box.addEventListener("pointermove",e=>{
-  if(!dr||!P.mini)return;
-  const r=box.getBoundingClientRect();
-  if(Math.abs(e.clientX-dx-r.left)+Math.abs(e.clientY-dy-r.top)<4&&!P.moved)return;
-  P.moved=true;
-  box.style.left=Math.max(0,Math.min(innerWidth-box.offsetWidth,e.clientX-dx))+"px";
-  box.style.top=Math.max(0,Math.min(innerHeight-box.offsetHeight,e.clientY-dy))+"px";
-  box.style.right="auto";box.style.bottom="auto";
- });
- box.addEventListener("pointerup",()=>{dr=false});
- box.addEventListener("pointercancel",()=>{dr=false});
- const am=q(".am"),al=q(".al");
- q(".amc").onclick=()=>am.classList.remove("show");
- q(".au").onclick=()=>{
-  const t=getAud(v);
-  if(!t.length){toast("ऑडियो ट्रैक की जानकारी नहीं मिली: एक ही ऑडियो है, या ब्राउज़र ट्रैक नहीं दिखाता");return}
-  if(t.length<2)toast("सिर्फ एक ऑडियो ट्रैक उपलब्ध है");
-  al.innerHTML=t.map((x,i)=>`<button class="btn ${x.on?"pri":""}" data-a="${i}">${x.on?"✓ ":""}${esc(x.label)}</button>`).join("");
-  am.classList.add("show");
-  al.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const x=t[+b.dataset.a];try{setAud(v,x);toast("ऑडियो: "+x.label)}catch(err){toast("ऑडियो बदला नहीं जा सका")}am.classList.remove("show")};
- };
- q(".fs").onclick=async()=>{
-  const fe=document.fullscreenElement||document.webkitFullscreenElement;
-  try{
-   if(fe){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
-   else{const f=box.requestFullscreen||box.webkitRequestFullscreen;if(f){await f.call(box)}else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else toast("Fullscreen सपोर्टेड नहीं");
-    try{await screen.orientation.lock("landscape")}catch(e){}}
-  }catch(e){toast("Fullscreen शुरू नहीं हो सका")}
- };
- if(opt.nav){q(".pv").onclick=()=>opt.nav(-1);q(".nx").onclick=()=>opt.nav(1)}
- P.q=q;return P;
-}
-document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement){try{screen.orientation.unlock()}catch(e){}}});
+      <div class="form-row" id="expPlaylistRow">
+        <label>Playlist Chunein:</label>
+        <select id="expPlaylistSelect" onchange="refreshM3uPreview()"></select>
+      </div>
 
-/* ---------- theme ---------- */
-function setTheme(t){
- document.documentElement.dataset.th=t;LS.set("theme",t);
- $$("[data-th]").forEach(b=>{if(b.tagName==="BUTTON")b.classList.toggle("pri",b.dataset.th===t)});
- $('meta[name="theme-color"]').content=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
-}
-$("#thb").onclick=()=>{const p=$("#thp");p.style.display=p.style.display==="none"?"block":"none"};
-$("#thp").onclick=e=>{const b=e.target.closest("[data-th]");if(b)setTheme(b.dataset.th)};
-setTheme(LS.get("theme","dark"));
-/* ---------- tabs ---------- */
-function showTab(t){
- $$("header button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
- $$(".sec").forEach(s=>s.classList.toggle("on",s.id==="s-"+t));
- if(t==="iptv"&&chl._st!=null)chl.scrollTop=chl._st;
- if(t!=="local"&&!LP.mini)LP.v.pause();if(t!=="url"&&!UP.mini)UP.v.pause();
-}
-$$("header button[data-t]").forEach(b=>b.onclick=()=>{if($("#s-iptv").classList.contains("on"))chl._st=chl.scrollTop;showTab(b.dataset.t)});
+      <div class="form-row">
+        <label>File Ka Naam (.m3u):</label>
+        <input type="text" id="expFileNameInput" placeholder="My_Playlist.m3u" />
+      </div>
 
-/* ---------- local player ---------- */
-const LP=mkPlayer($("#lp"));LP.onExpand=()=>showTab("local");let objUrl=null;
-LP.onInfo=v=>$("#lf").textContent=`${curName}  •  ${v.videoWidth?v.videoWidth+"×"+v.videoHeight:"ऑडियो/अज्ञात"}  •  ${fmt(v.duration)}`;
-let curName="";
-$("#pick").onclick=()=>$("#file").click();
-$("#file").onchange=e=>{
- const f=e.target.files[0];if(!f)return;
- curName=f.name;
- const ext=(f.name.split(".").pop()||"").toLowerCase();
- const type=f.type||({mkv:"video/x-matroska",avi:"video/x-msvideo",mov:"video/quicktime",m4v:"video/x-m4v","3gp":"video/3gpp",ogv:"video/ogg"})[ext]||"";
- const cp=document.createElement("video").canPlayType(type);
- let msg=`${f.name} (${(f.size/1048576).toFixed(1)} MB)`;
- if(ext==="avi")msg+=" — AVI आमतौर पर ब्राउज़र में नहीं चलता";
- else if(ext==="mkv")msg+=" — MKV सिर्फ तब चलेगा जब अंदर H.264/AAC हो";
- else if(!cp)msg+=" — ब्राउज़र ने इस फॉर्मेट को 'सपोर्टेड' नहीं बताया, फिर भी कोशिश कर रहा हूँ";
- $("#lf").textContent=msg;
- if(objUrl)URL.revokeObjectURL(objUrl);
- objUrl=URL.createObjectURL(f);LP.load(objUrl,"file");
- e.target.value="";
-};
-LP.onRetry=()=>objUrl&&LP.load(objUrl,"file");
+      <div class="form-row">
+        <label style="display:flex; justify-content:space-between;">
+          <span>M3U File Preview (Edit bhi kar sakte hain):</span>
+          <span id="expChannelCount" style="color:#38bdf8;">0 channels</span>
+        </label>
+        <textarea id="expM3uContent" class="m3u-preview-box" rows="7"></textarea>
+      </div>
 
-/* ---------- URL player ---------- */
-const UP=mkPlayer($("#up"));UP.onExpand=()=>showTab("url");
-UP.onInfo=v=>$("#uf").textContent=`Resolution: ${v.videoWidth?v.videoWidth+"×"+v.videoHeight:"—"}  •  Duration: ${fmt(v.duration)}`;
-function playUrl(){
- const u=$("#u").value.trim();
- if(!/^https?:\/\//i.test(u)){toast("http:// या https:// वाला सही URL डालें");return}
- if(location.protocol==="https:"&&/^http:/i.test(u))toast("HTTPS पेज पर HTTP लिंक ब्लॉक हो सकता है");
- $("#uf").textContent="";UP.load(u,$("#ut").value);
-}
-$("#uplay").onclick=playUrl;$("#uretry").onclick=()=>{if($("#u").value.trim())playUrl();else toast("पहले URL डालें")};
-$("#u").onkeydown=e=>{if(e.key==="Enter")playUrl()};
-$("#uclear").onclick=()=>{$("#u").value="";$("#uf").textContent="";UP.stop()};
-$("#udl").onclick=()=>{
- const u=$("#u").value.trim();if(!/^https?:\/\//i.test(u)){toast("पहले URL डालें");return}
- if(/\.(m3u8|mpd)(\?|#|$)/i.test(u)){toast("स्ट्रीमिंग (HLS/DASH) लिंक सीधे डाउनलोड नहीं हो सकते");return}
- const a=document.createElement("a");a.href=u;a.download="";a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
- toast("डाउनलोड शुरू करने की कोशिश; सर्वर रोके तो वीडियो नए टैब में खुलेगा");
-};
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="btn-success" style="flex:2; min-width:160px;" onclick="downloadGeneratedM3u()">💾 Download .M3U File</button>
+        <button type="button" class="btn-primary" style="flex:1; min-width:110px;" onclick="copyGeneratedM3u()">📋 Copy Text</button>
+        <button type="button" class="btn-warning" style="flex:1; min-width:110px;" onclick="shareGeneratedM3u()">📤 Share</button>
+      </div>
+    </div>
+  </div>
 
-/* ---------- IPTV ---------- */
-let pls=LS.get("pls",[]),favs=LS.get("favs",[]),ch=[],tab="all",cl=[],cur=-1,dirty=false,pgOpen=false,activePl=LS.get("activePl","");
-const chl=$("#chl");
-let rec=null,chunks=[],recName="";
-function saveBlob(b,name){const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
-function stopRec(){if(rec&&rec.state!=="inactive")rec.stop()}
-const IP=mkPlayer($("#ip"),{nav:d=>step(d)});
-IP.onRetry=()=>cur>=0&&play(cur);
-IP.onMiniOn=()=>{if(pgOpen)history.back()};
-IP.onExpand=()=>{if(!pgOpen&&cur>=0){history.pushState({pg:1},"");pgOpen=true;$("#pg").classList.add("on")}};
-IP.onEnd=()=>{};
-IP.onInfo=v=>{if(cur>=0)info(cl[cur],v)};
-function info(c,v){$("#pin").innerHTML=`<b>${esc(c.name)}</b><br>ग्रुप: ${esc(c.group||"—")}<br>चैनल नं: ${cur+1}/${cl.length}${v&&v.videoWidth?"<br>Resolution: "+v.videoWidth+"×"+v.videoHeight:""}`}
+  <div class="status-toast" id="toast"></div>
 
-function parseM3U(text){
- const L=text.split(/\r?\n/),out=[],seen=new Set();let m=null;
- for(let l of L){
-  l=l.trim();if(!l)continue;
-  if(l.startsWith("#EXTINF")){
-   const a={};l.replace(/([\w-]+)="([^"]*)"/g,(_,k,v)=>(a[k.toLowerCase()]=v,""));
-   const i=l.lastIndexOf(",");const nm=i>-1?l.slice(i+1).trim():"";
-   m={name:nm||a["tvg-name"]||"चैनल",logo:a["tvg-logo"]||"",group:a["group-title"]||"अन्य"};
-  }else if(l.startsWith("#EXTGRP:")){if(!m)m={name:"",logo:"",group:""};m.group=l.slice(8).trim()}
-  else if(l[0]!=="#"){
-   if(/^(https?|rtmp|rtsp):\/\//i.test(l)){
-    if(!seen.has(l)){seen.add(l);const c=m||{name:"चैनल "+(out.length+1),logo:"",group:"अन्य"};out.push({name:c.name||"चैनल "+(out.length+1),logo:c.logo,group:c.group||"अन्य",url:l})}
-   }
-   m=null;
-  }
- }
- return out;
-}
-function uniq(a){const seen=new Set();return a.filter(c=>c&&c.url&&/^[a-z]+:\/\//i.test(c.url)&&!seen.has(c.url)&&seen.add(c.url)).map((c,i)=>({name:(c.name||"").trim()||"चैनल "+(i+1),logo:c.logo||"",group:c.group||"अन्य",url:c.url.trim()}))}
-function parseAny(text){
- const t=text.replace(/^\uFEFF/,"").trim();
- if(t[0]==="{"||t[0]==="["){
-  try{const j=JSON.parse(t),a=Array.isArray(j)?j:(j.channels||j.streams||j.items||j.playlist||j.data||[]);
-   return uniq(a.map(x=>({name:x.name||x.title||x.channel,url:x.url||x.stream||x.link||x.src||x.stream_url,logo:x.logo||x.icon||x.image||x.tvg_logo,group:x.group||x.category||x.group_title||x.genre})))}catch(e){return[]}
- }
- if(t[0]==="<"){
-  const d=new DOMParser().parseFromString(t,"text/xml"),g=(n,s)=>{const e=n.querySelector(s);return e?e.textContent:""};
-  const tr=[...d.querySelectorAll("track")];
-  if(tr.length)return uniq(tr.map(n=>({name:g(n,"title"),url:g(n,"location"),logo:g(n,"image"),group:g(n,"creator")||g(n,"album")})));
-  return uniq([...d.querySelectorAll("entry")].map(n=>{const r=n.querySelector("ref");return{name:g(n,"title"),url:r?r.getAttribute("href"):""}}));
- }
- if(/^\[playlist\]/im.test(t)){
-  const f={},ti={};t.split(/\r?\n/).forEach(l=>{let m=l.match(/^File(\d+)=(.+)$/i);if(m)f[m[1]]=m[2].trim();m=l.match(/^Title(\d+)=(.+)$/i);if(m)ti[m[1]]=m[2].trim()});
-  return uniq(Object.keys(f).map(k=>({name:ti[k],url:f[k]})));
- }
- return parseM3U(t);
-}
-async function xtream(u){
- const x=new URL(u),us=x.searchParams.get("username"),pw=x.searchParams.get("password");
- if(!us||!pw)throw new Error("Xtream URL में username और password चाहिए");
- const api=`${x.origin}/player_api.php?username=${encodeURIComponent(us)}&password=${encodeURIComponent(pw)}&action=`;
- const [c,st]=await Promise.all([fetch(api+"get_live_categories").then(r=>r.json()).catch(()=>[]),fetch(api+"get_live_streams").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})]);
- const cm={};(Array.isArray(c)?c:[]).forEach(k=>cm[k.category_id]=k.category_name);
- return uniq(st.map(z=>({name:z.name,logo:z.stream_icon,group:cm[z.category_id],url:`${x.origin}/live/${encodeURIComponent(us)}/${encodeURIComponent(pw)}/${z.stream_id}.m3u8`})));
-}
-function tabLbl(){$('[data-ft="all"]').textContent="सभी चैनल ("+ch.length+")";$('[data-ft="fav"]').textContent="★ Favorites ("+favs.length+")"}
-function drawPls(){
- const s=$("#pls");
- s.innerHTML=pls.length?pls.map(p=>`<option value="${p.id}">${esc(p.name)}${p.count!=null?" ("+p.count+" चैनल)":""}</option>`).join(""):'<option value="">कोई Playlist नहीं — "+ नई" दबाएँ</option>';
- if(pls.find(p=>p.id===activePl))s.value=activePl;else if(pls[0]){activePl=pls[0].id;s.value=activePl}
-}
-function savePls(){LS.set("pls",pls);LS.set("activePl",activePl)}
-async function loadPl(id){
- const p=pls.find(x=>x.id===id);if(!p){toast("पहले Playlist जोड़ें");return}
- activePl=id;savePls();
- chl.innerHTML='<div class="empty"><div class="sp" style="margin:0 auto 10px"></div>Playlist लोड हो रही है…</div>';
- try{
-  if(!p.text&&/player_api\.php/i.test(p.url))ch=await xtream(p.url);
-  else{
-   let txt=p.text;
-   if(!txt){const r=await fetch(p.url);if(!r.ok)throw new Error("HTTP "+r.status);txt=await r.text()}
-   ch=parseAny(txt);
-  }
-  if(!ch.length)throw new Error("Playlist में कोई वैध चैनल नहीं मिला");
-  tab="all";$$("[data-ft]").forEach(b=>b.classList.toggle("on",b.dataset.ft==="all"));
-  p.count=ch.length;savePls();drawPls();fillGroups();render();toast(ch.length+" चैनल लोड हुए");
- }catch(e){
-  ch=[];fillGroups();tabLbl();
-  chl.innerHTML=`<div class="empty">Playlist लोड नहीं हुई: ${esc(e.message)}<br><small>(CORS रोक सकता है; तब M3U फाइल Import करें)</small></div>`;
- }
-}
-function fillGroups(){
- const src=tab==="fav"?favs:ch,g=[...new Set(src.map(c=>c.group||"अन्य"))].sort(),s=$("#grp"),old=s.value;
- s.innerHTML='<option value="">सभी ग्रुप</option>'+g.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
- s.value=g.includes(old)?old:"";
-}
-const isFav=u=>favs.some(f=>f.url===u);
-function render(){
- const q=$("#q").value.trim().toLowerCase(),g=$("#grp").value;
- cl=(tab==="fav"?favs:ch).filter(c=>(!g||(c.group||"अन्य")===g)&&(!q||c.name.toLowerCase().includes(q)||(c.group||"").toLowerCase().includes(q)));
- $("#fexp").style.display=tab==="fav"?"flex":"none";const tot=(tab==="fav"?favs:ch).length;tabLbl();$("#cnt").textContent=(q||g)?cl.length+" / "+tot+" चैनल मिले":tot+" चैनल उपलब्ध";
- if(!cl.length){chl.innerHTML=`<div class="empty">${tab==="fav"?"अभी कोई Favorite नहीं। चैनल के ☆ को दबाएँ।":ch.length?"कोई चैनल नहीं मिला।":"Playlist Load करें।"}</div>`;return}
- chl.innerHTML=cl.map((c,i)=>`<div class="ch" data-i="${i}"><span class="n">${i+1}</span><div class="lg">${c.logo?`<img loading="lazy" src="${esc(c.logo)}" alt="" onerror="this.remove()">`:""}${esc(c.name.charAt(0).toUpperCase())}</div><div class="t"><b>${esc(c.name)}</b><i>${esc(c.group||"")}</i></div><button class="fv ${isFav(c.url)?"on":""}" data-f="${i}">${isFav(c.url)?"★":"☆"}</button></div>`).join("");
-}
-function toggleFav(c){
- const i=favs.findIndex(f=>f.url===c.url);
- if(i>-1){favs.splice(i,1);toast("Favorites से हटाया")}else{favs.push({name:c.name,logo:c.logo,group:c.group,url:c.url});toast("Favorites में जोड़ा")}
- LS.set("favs",favs);tabLbl();
-}
-chl.onclick=e=>{
- const f=e.target.closest("[data-f]");
- if(f){e.stopPropagation();const c=cl[+f.dataset.f];toggleFav(c);
-  if(tab==="fav"){const st=chl.scrollTop;fillGroups();render();chl.scrollTop=st}
-  else{f.classList.toggle("on",isFav(c.url));f.textContent=isFav(c.url)?"★":"☆"}return}
- const r=e.target.closest(".ch");if(r)openCh(+r.dataset.i);
-};
-$$("[data-ft]").forEach(b=>b.onclick=()=>{tab=b.dataset.ft;$$("[data-ft]").forEach(x=>x.classList.toggle("on",x===b));fillGroups();render();chl.scrollTop=0});
-$("#q").oninput=render;$("#grp").onchange=render;
+  <script>
+    var memStore = {};
+    function getStore(key, fallback) {
+      try {
+        var raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return memStore[key] !== undefined ? memStore[key] : fallback;
+      }
+    }
+    function setStore(key, val) {
+      memStore[key] = val;
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {}
+    }
 
-function setLogo(c){const l=$("#plg");l.innerHTML=(c.logo?`<img src="${esc(c.logo)}" alt="" onerror="this.remove()">`:"")+esc(c.name.charAt(0).toUpperCase())}
-function paintFav(){const b=$("#pfv"),on=cur>=0&&isFav(cl[cur].url);b.textContent=on?"★":"☆";b.classList.toggle("on",on)}
-function play(i){
- stopRec();cur=i;const c=cl[i];IP.title=c.name;
- $("#pnm").textContent=c.name;setLogo(c);info(c);paintFav();
- IP.load(c.url,/\.mpd(\?|#|$)/i.test(c.url)?"dash":/\.m3u8(\?|#|$)/i.test(c.url)?"hls":"auto");
-}
-function openCh(i){
- if(IP.mini)IP.miniOff();
- if(!pgOpen){history.pushState({pg:1},"");pgOpen=true;$("#pg").classList.add("on")}
- play(i);
-}
-function step(d){if(!cl.length)return;play((cur+d+cl.length)%cl.length)}
-function closePg(){
- if(!pgOpen)return;pgOpen=false;
- $("#pg").classList.remove("on");if(!IP.mini){stopRec();IP.stop()}
- if(dirty&&tab==="fav"){const st=chl.scrollTop;fillGroups();render();chl.scrollTop=st}
- dirty=false;
-}
-$("#pb").onclick=()=>history.back();
-window.addEventListener("popstate",closePg);
-$("#pfv").onclick=()=>{if(cur<0)return;toggleFav(cl[cur]);paintFav();dirty=true;
- if(tab==="all")$$(`[data-f="${cur}"]`).forEach(f=>{const on=isFav(cl[cur].url);f.classList.toggle("on",on);f.textContent=on?"★":"☆"})};
+    var DEFAULT_PLAYLISTS = [
+      {
+        id: 'demo_pl',
+        name: '🌐 Built-in Multi-Audio & Live TV',
+        builtin: true,
+        channels: [
+          {
+            id: 'c0',
+            name: 'Sintel (Multi-Language Audio Test)',
+            category: 'Multi-Audio Demo',
+            url: 'https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8'
+          },
+          {
+            id: 'c1',
+            name: 'Angel One (6 Languages Audio Test)',
+            category: 'Multi-Audio Demo',
+            url: 'https://storage.googleapis.com/shaka-demo-assets/angel-one-hls/hls.m3u8'
+          },
+          {
+            id: 'c2',
+            name: 'Tears of Steel (Multi-Audio)',
+            category: 'Movies',
+            url: 'https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8'
+          },
+          {
+            id: 'c3',
+            name: 'NASA Live Space TV',
+            category: 'Science',
+            url: 'https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8'
+          },
+          {
+            id: 'c4',
+            name: 'Red Bull Sports TV',
+            category: 'Sports',
+            url: 'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8'
+          },
+          {
+            id: 'c5',
+            name: 'DW News International',
+            category: 'News',
+            url: 'https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8'
+          }
+        ]
+      }
+    ];
 
-$("#fdl").onclick=()=>{
- if(!favs.length){toast("अभी कोई Favorite नहीं है, पहले ☆ दबाकर चैनल जोड़ें");return}
- let t="#EXTM3U\n";
- favs.forEach(c=>{t+=`#EXTINF:-1 tvg-logo="${c.logo||""}" group-title="${(c.group||"").replace(/"/g,"'")}",${c.name.replace(/[\r\n]/g," ")}\n${c.url}\n`});
- saveBlob(new Blob([t],{type:"audio/x-mpegurl"}),"favorites.m3u");
- toast(favs.length+" Favorite चैनल की favorites.m3u सेव हो रही है");
-};
-$("#qc").onclick=()=>{$("#q").value="";render();$("#q").focus()};
-$("#pexp").onclick=()=>{
- if(!cl.length){toast("डाउनलोड के लिए कोई चैनल नहीं");return}
- const pn=(pls.find(p=>p.id===activePl)||{}).name||"playlist";
- let t="#EXTM3U\n";
- cl.forEach(c=>{t+=`#EXTINF:-1 tvg-logo="${c.logo||""}" group-title="${(c.group||"").replace(/"/g,"'")}",${c.name.replace(/[\r\n]/g," ")}\n${c.url}\n`});
- saveBlob(new Blob([t],{type:"audio/x-mpegurl"}),(tab==="fav"?"favorites":pn.replace(/[^\w\u0900-\u097F-]+/g,"_"))+".m3u");
- toast(cl.length+" चैनल की M3U फाइल सेव हो रही है");
-};
-$("#pdl").onclick=()=>{
- if(cur<0)return;const c=cl[cur];
- if(/\.(mp4|webm|mkv|mov|m4v|3gp|ogv|avi)(\?|#|$)/i.test(c.url)){
-  const a=document.createElement("a");a.href=c.url;a.download=c.name;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
-  toast("डाउनलोड की कोशिश; सर्वर रोके तो नए टैब में खुलेगा");
- }else toast("लाइव/HLS/DASH स्ट्रीम सीधे डाउनलोड नहीं होती। ⏺ Record से रिकॉर्ड करें");
-};
-$("#prec").onclick=()=>{
- if(rec){stopRec();return}
- const v=IP.v,cs=v.captureStream||v.webkitCaptureStream;
- if(!cs||!window.MediaRecorder){toast("इस ब्राउज़र में रिकॉर्डिंग सपोर्टेड नहीं");return}
- if(!v.src&&!v._e){toast("पहले चैनल चलने दें");return}
- const mt=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));
- if(!mt){toast("WebM रिकॉर्डिंग सपोर्टेड नहीं");return}
- try{
-  chunks=[];recName=cl[cur].name.replace(/[^\w\u0900-\u097F-]+/g,"_");
-  const r=new MediaRecorder(cs.call(v),{mimeType:mt});rec=r;
-  r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  r.onstop=()=>{rec=null;$("#prec").textContent="⏺ Record";
-   if(chunks.length){saveBlob(new Blob(chunks,{type:"video/webm"}),recName+".webm");toast("रिकॉर्डिंग सेव हुई (.webm)")}else toast("कुछ रिकॉर्ड नहीं हुआ (स्ट्रीम CORS-ब्लॉक हो सकती है)");chunks=[]};
-  r.start(1000);$("#prec").textContent="⏹ Stop & Save";toast("रिकॉर्डिंग शुरू");
- }catch(e){rec=null;toast("रिकॉर्डिंग शुरू नहीं हो सकी")}
-};
-/* free playlists */
-const GH="https://iptv-org.github.io/iptv/";
-const PRESETS=[
- {name:"Hindi चैनल",url:GH+"languages/hin.m3u",desc:"iptv-org: हिंदी भाषा के सार्वजनिक चैनल"},
- {name:"India चैनल",url:GH+"countries/in.m3u",desc:"iptv-org: भारत के सार्वजनिक चैनल"},
- {name:"English चैनल",url:GH+"languages/eng.m3u",desc:"iptv-org: अंग्रेज़ी चैनल (बड़ी लिस्ट)"},
- {name:"News",url:GH+"categories/news.m3u",desc:"iptv-org: न्यूज़ चैनल"},
- {name:"Kids",url:GH+"categories/kids.m3u",desc:"iptv-org: बच्चों के चैनल"},
- {name:"Music",url:GH+"categories/music.m3u",desc:"iptv-org: म्यूज़िक चैनल"},
- {name:"Education",url:GH+"categories/education.m3u",desc:"iptv-org: शिक्षा के चैनल"},
- {name:"Demo (टेस्ट स्ट्रीम)",text:'#EXTM3U\n#EXTINF:-1 group-title="Demo",Big Buck Bunny (HLS)\nhttps://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8\n#EXTINF:-1 group-title="Demo",Big Buck Bunny (DASH)\nhttps://dash.akamaized.net/akamai/bbb_30fps/bbb_30fps.mpd\n',desc:"Player जाँचने के लिए ओपन टेस्ट वीडियो"}
-];
-const hasPre=p=>pls.some(x=>p.url?x.url===p.url:x.text===p.text);
-function addPre(i){const p=PRESETS[i];if(hasPre(p))return null;const n={id:"p"+Date.now()+i,name:p.name,url:p.url||"",text:p.text||undefined};pls.push(n);return n}
-function drawPre(){
- $("#prs").innerHTML='<div class="inf">ये iptv-org की सार्वजनिक सूचियाँ हैं (जो स्ट्रीम कॉपीराइट धारकों ने सार्वजनिक की हैं)। चैनल बदलते/बंद होते रहते हैं और कुछ सिर्फ अपने देश में चलते हैं, इसलिए सब चैनल चलने की गारंटी नहीं।</div>'+
- PRESETS.map((p,i)=>`<div class="row" style="margin:4px 0;align-items:center"><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="inf" style="margin:0">${esc(p.desc)}</div></div><button class="btn" data-pr="${i}" ${hasPre(p)?"disabled":""}>${hasPre(p)?"✓ जुड़ी":"+ जोड़ें"}</button></div>`).join("")+
- '<div class="row"><button class="btn pri" id="pall">सभी जोड़ें</button></div>';
-}
-$("#pfree").onclick=()=>{const a=$("#prs");if(a.style.display==="none"){drawPre();a.style.display="block"}else a.style.display="none"};
-$("#prs").onclick=e=>{
- const b=e.target.closest("[data-pr]");
- if(b){const n=addPre(+b.dataset.pr);if(n){activePl=n.id;savePls();drawPls();drawPre();toast("Playlist जुड़ गई — Load दबाएँ");}return}
- if(e.target.id==="pall"){let c=0;PRESETS.forEach((p,i)=>{if(addPre(i))c++});savePls();drawPls();drawPre();toast(c?c+" Playlist जुड़ीं":"सभी पहले से जुड़ी हैं")}
-};
-/* playlist management */
-$("#padd").onclick=()=>{const a=$("#addf");a.style.display=a.style.display==="none"?"block":"none"};
-$("#pload").onclick=()=>loadPl($("#pls").value);
-$("#pls").onchange=()=>{activePl=$("#pls").value;savePls()};
-$("#psave").onclick=()=>{
- const n=$("#pn").value.trim(),u=$("#pu").value.trim();
- if(!/^https?:\/\//i.test(u)){toast("सही Playlist URL डालें");return}
- if(pls.some(p=>p.url===u)){toast("यह URL पहले से सेव है");return}
- const p={id:"p"+Date.now(),name:n||"Playlist "+(pls.length+1),url:u};
- pls.push(p);activePl=p.id;savePls();drawPls();$("#pn").value=$("#pu").value="";$("#addf").style.display="none";loadPl(p.id);
-};
-$("#pimp").onclick=()=>$("#pf").click();
-$("#pf").onchange=e=>{
- const f=e.target.files[0];if(!f)return;
- const r=new FileReader();
- r.onload=()=>{
-  const t=String(r.result);
-  const found=parseAny(t).length;if(!found){toast("फाइल में कोई वैध चैनल नहीं मिला (M3U/PLS/XSPF/JSON/ASX चाहिए)");return}
-  const n=$("#pn").value.trim()||f.name.replace(/\.[^.]+$/,"");
-  const p={id:"p"+Date.now(),name:n,url:"",text:t,count:found};
-  pls.push(p);activePl=p.id;
-  if(!LS.set("pls",pls)){pls.pop();p.text=null;toast("फाइल बहुत बड़ी है, सेव नहीं हो सकी; इस सेशन में लोड कर रहा हूँ");pls.push(p)}
-  LS.set("activePl",activePl);drawPls();$("#addf").style.display="none";$("#pn").value="";loadPl(p.id);
- };
- r.onerror=()=>toast("फाइल पढ़ी नहीं जा सकी");
- r.readAsText(f);e.target.value="";
-};
-$("#pren").onclick=()=>{
- const p=pls.find(x=>x.id===$("#pls").value);if(!p){toast("कोई Playlist नहीं");return}
- const n=prompt("नया नाम",p.name);if(n&&n.trim()){p.name=n.trim();savePls();drawPls()}
-};
-$("#pdel").onclick=()=>{
- const i=pls.findIndex(x=>x.id===$("#pls").value);if(i<0){toast("कोई Playlist नहीं");return}
- if(!confirm(`"${pls[i].name}" Delete करें?`))return;
- pls.splice(i,1);activePl=pls[0]?pls[0].id:"";savePls();drawPls();ch=[];fillGroups();render();
-};
+    // Migrate previous v8 storage seamlessly if v9 is not yet created
+    var playlists = getStore('iptv_pl_v9', null);
+    if (!playlists) playlists = getStore('iptv_pl_v8', DEFAULT_PLAYLISTS);
+    if (!playlists || !playlists.length) playlists = DEFAULT_PLAYLISTS;
 
-let seeded=false;
-if(!LS.get("seeded",false)&&!pls.length){PRESETS.forEach((p,i)=>addPre(i));activePl=pls[0].id;savePls();LS.set("seeded",1);seeded=true}
-drawPls();fillGroups();render();tabLbl();
-if(seeded)loadPl(activePl);
-if(!window.Hls||!window.dashjs)toast("HLS/DASH library इंटरनेट से लोड नहीं हुई; Direct फाइलें चलेंगी");
-</script>
+    var activePlId = getStore('iptv_active_v9', getStore('iptv_active_v8', playlists[0].id));
+    var favorites = getStore('iptv_fav_v9', getStore('iptv_fav_v8', []));
+    var offlineChannels = [];
+    var currentChannels = [];
+    var displayedChannels = [];
+    var selectedCategory = 'All';
+    var onlyFavs = false;
+    var currentChannel = null;
+    var hlsInstance = null;
+    var overlayHideTimer = null;
+    var currentExportMode = 'playlist';
+
+    var recorder = null;
+    var recChunks = [];
+    var isRec = false;
+    var recTimerId = null;
+    var recSec = 0;
+
+    var audioCtx = null;
+    var sourceNode = null;
+    var splitterNode = null;
+    var mergerNode = null;
+    var leftGain = null;
+    var rightGain = null;
+    var boostGainNode = null;
+    var currentVolPercent = 100;
+    var lastVolBeforeMute = 100;
+
+    function notify(msg) {
+      var t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(t._tid);
+      t._tid = setTimeout(function() { t.style.display = 'none'; }, 3000);
+    }
+
+    function extractAttr(line, attrName) {
+      var key = attrName + '="';
+      var start = line.indexOf(key);
+      if (start === -1) return '';
+      start += key.length;
+      var end = line.indexOf('"', start);
+      return end !== -1 ? line.slice(start, end) : '';
+    }
+
+    function parseM3U(text) {
+      var clean = text.split('\r').join('');
+      var lines = clean.split('\n');
+      var list = [];
+      var meta = null;
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].trim();
+        if (!line) continue;
+        if (line.indexOf('#EXTINF:') === 0) {
+          var comma = line.lastIndexOf(',');
+          var name = comma !== -1 ? line.slice(comma + 1).trim() : '';
+          var logo = extractAttr(line, 'tvg-logo');
+          var grp = extractAttr(line, 'group-title');
+          var lang = extractAttr(line, 'tvg-language') || extractAttr(line, 'audio-track');
+          meta = {
+            name: name || ('Channel ' + (list.length + 1)),
+            logo: logo,
+            category: grp || 'General',
+            lang: lang || ''
+          };
+        } else if (line.charAt(0) !== '#') {
+          list.push({
+            id: 'ch_' + Date.now() + '_' + list.length,
+            name: meta ? meta.name : ('Channel ' + (list.length + 1)),
+            logo: meta ? meta.logo : '',
+            category: meta ? meta.category : 'General',
+            lang: meta ? meta.lang : '',
+            url: line
+          });
+          meta = null;
+        }
+      }
+      return list;
+    }
+
+    // Build standard #EXTM3U string from an array of channels
+    function buildM3uString(channelList) {
+      var out = ['#EXTM3U'];
+      for (var i = 0; i < channelList.length; i++) {
+        var ch = channelList[i];
+        if (!ch || !ch.url || ch.isOffline) continue;
+        var cleanName = (ch.name || ('Channel ' + (i + 1))).replace(/[\r\n,]+/g, ' ').trim();
+        var cleanCat = (ch.category || 'General').replace(/["\r\n]+/g, ' ').trim();
+        var cleanLogo = (ch.logo || '').replace(/["\r\n]+/g, '').trim();
+        var extinf = '#EXTINF:-1';
+        if (cleanLogo) extinf += ' tvg-logo="' + cleanLogo + '"';
+        if (cleanCat) extinf += ' group-title="' + cleanCat + '"';
+        extinf += ',' + cleanName;
+        out.push(extinf);
+        out.push(ch.url.trim());
+      }
+      return out.join('\n');
+    }
+
+    function sanitizeFileName(name) {
+      var safe = (name || 'IPTV_Playlist')
+        .replace(/[^a-zA-Z0-9_\-\u0900-\u097F ]/g, '_')
+        .replace(/\s+/g, '_')
+        .replace(/_+/g, '_')
+        .replace(/^_|_$/g, '');
+      if (!safe) safe = 'IPTV_Playlist';
+      if (safe.toLowerCase().slice(-4) !== '.m3u') {
+        safe += '.m3u';
+      }
+      return safe;
+    }
+
+    function triggerM3uFileDownload(content, fileName) {
+      var finalName = sanitizeFileName(fileName);
+      try {
+        var blob = new Blob([content], { type: 'audio/x-mpegurl;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = finalName;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function() {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 1200);
+        notify('💾 M3U File Downloaded: ' + finalName);
+      } catch (e) {
+        // Fallback data URI download if Blob is restricted
+        var dataUrl = 'data:audio/x-mpegurl;charset=utf-8,' + encodeURIComponent(content);
+        var link = document.createElement('a');
+        link.href = dataUrl;
+        link.download = finalName;
+        link.click();
+        notify('💾 M3U File Saved: ' + finalName);
+      }
+    }
+
+    // Direct 1-click M3U download from main screen
+    function quickDownloadM3u(mode) {
+      if (mode === 'favorites') {
+        var validFavs = favorites.filter(function(c) { return !c.isOffline; });
+        if (!validFavs.length) {
+          notify('⚠️ Favorite list abhi khali hai! Pehle kisi channel par ☆ dabayein.');
+          return;
+        }
+        triggerM3uFileDownload(buildM3uString(validFavs), 'Favorites_IPTV.m3u');
+      } else if (mode === 'category') {
+        var catName = selectedCategory || 'All';
+        var catList = (catName === 'All')
+          ? currentChannels.filter(function(c) { return !c.isOffline; })
+          : currentChannels.filter(function(c) { return !c.isOffline && (c.category || 'General') === catName; });
+        if (!catList.length) {
+          notify('⚠️ Is category mein koi online channel nahi hai.');
+          return;
+        }
+        var fname = (catName === 'All' ? 'All_Channels' : catName) + '_IPTV.m3u';
+        triggerM3uFileDownload(buildM3uString(catList), fname);
+      } else {
+        var pl = getPlaylistById(activePlId);
+        var plList = (pl && pl.channels ? pl.channels : currentChannels).filter(function(c) { return !c.isOffline; });
+        if (!plList.length) {
+          notify('⚠️ Is playlist mein export karne ke liye channels nahi hain.');
+          return;
+        }
+        triggerM3uFileDownload(buildM3uString(plList), (pl ? pl.name : 'Playlist') + '.m3u');
+      }
+    }
+
+    // Export / Create M3U Modal Functions
+    function openExportM3uModal(defaultMode, preselectPlId) {
+      document.getElementById('expFavBadge').textContent = favorites.length;
+
+      // Populate Playlists dropdown
+      var plSel = document.getElementById('expPlaylistSelect');
+      plSel.innerHTML = '';
+      for (var i = 0; i < playlists.length; i++) {
+        var opt = document.createElement('option');
+        opt.value = playlists[i].id;
+        opt.textContent = playlists[i].name + ' (' + (playlists[i].channels ? playlists[i].channels.length : 0) + ')';
+        if ((preselectPlId && playlists[i].id === preselectPlId) || (!preselectPlId && playlists[i].id === activePlId)) {
+          opt.selected = true;
+        }
+        plSel.appendChild(opt);
+      }
+
+      // Populate Categories dropdown from active playlist
+      var catSel = document.getElementById('expCategorySelect');
+      catSel.innerHTML = '';
+      var cats = [];
+      for (var j = 0; j < currentChannels.length; j++) {
+        if (currentChannels[j].isOffline) continue;
+        var c = currentChannels[j].category || 'General';
+        if (cats.indexOf(c) === -1) cats.push(c);
+      }
+      if (!cats.length) cats.push('General');
+      for (var k = 0; k < cats.length; k++) {
+        var cOpt = document.createElement('option');
+        cOpt.value = cats[k];
+        cOpt.textContent = cats[k];
+        if (cats[k] === selectedCategory) cOpt.selected = true;
+        catSel.appendChild(cOpt);
+      }
+
+      document.getElementById('exportM3uModal').classList.add('open');
+      selectExportMode(defaultMode || 'playlist');
+    }
+
+    function closeExportModal() {
+      document.getElementById('exportM3uModal').classList.remove('open');
+    }
+
+    function selectExportMode(mode) {
+      currentExportMode = mode;
+      document.getElementById('expTabPlaylist').classList.toggle('btn-primary', mode === 'playlist');
+      document.getElementById('expTabCategory').classList.toggle('btn-primary', mode === 'category');
+      document.getElementById('expTabFavorites').classList.toggle('btn-primary', mode === 'favorites');
+
+      document.getElementById('expPlaylistRow').style.display = (mode === 'playlist') ? 'flex' : 'none';
+      document.getElementById('expCategoryRow').style.display = (mode === 'category') ? 'flex' : 'none';
+
+      refreshM3uPreview();
+    }
+
+    function refreshM3uPreview() {
+      var list = [];
+      var suggestedName = 'IPTV_List.m3u';
+
+      if (currentExportMode === 'favorites') {
+        list = favorites.filter(function(c) { return !c.isOffline; });
+        suggestedName = 'Favorites_IPTV.m3u';
+      } else if (currentExportMode === 'category') {
+        var chosenCat = document.getElementById('expCategorySelect').value || 'General';
+        list = currentChannels.filter(function(c) {
+          return !c.isOffline && (c.category || 'General') === chosenCat;
+        });
+        suggestedName = sanitizeFileName(chosenCat + '_IPTV');
+      } else {
+        var chosenPlId = document.getElementById('expPlaylistSelect').value;
+        var pl = getPlaylistById(chosenPlId) || playlists[0];
+        list = (pl && pl.channels ? pl.channels : []).filter(function(c) { return !c.isOffline; });
+        suggestedName = sanitizeFileName(pl ? pl.name : 'Playlist');
+      }
+
+      document.getElementById('expFileNameInput').value = suggestedName;
+      document.getElementById('expChannelCount').textContent = list.length + ' channel(s)';
+      document.getElementById('expM3uContent').value = list.length ? buildM3uString(list) : '#EXTM3U\n# Koi channel nahi mila';
+    }
+
+    function downloadGeneratedM3u() {
+      var content = document.getElementById('expM3uContent').value.trim();
+      var fname = document.getElementById('expFileNameInput').value.trim() || 'IPTV_Export.m3u';
+      if (!content || content === '#EXTM3U') {
+        notify('⚠️ Download karne ke liye kam se kam 1 channel hona chahiye.');
+        return;
+      }
+      triggerM3uFileDownload(content, fname);
+    }
+
+    function copyGeneratedM3u() {
+      var box = document.getElementById('expM3uContent');
+      box.select();
+      box.setSelectionRange(0, 999999);
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(box.value);
+        } else {
+          document.execCommand('copy');
+        }
+        notify('📋 M3U code clipboard par copy ho gaya!');
+      } catch (e) {
+        notify('⚠️ Copy nahi ho paya.');
+      }
+    }
+
+    function shareGeneratedM3u() {
+      var content = document.getElementById('expM3uContent').value.trim();
+      var fname = sanitizeFileName(document.getElementById('expFileNameInput').value.trim() || 'IPTV_Export.m3u');
+      if (navigator.share) {
+        try {
+          var file = new File([content], fname, { type: 'audio/x-mpegurl' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({ title: fname, files: [file] }).catch(function() {});
+            return;
+          }
+        } catch (e) {}
+        navigator.share({ title: fname, text: content }).catch(function() {});
+      } else {
+        copyGeneratedM3u();
+      }
+    }
+
+    function getPlaylistById(id) {
+      for (var i = 0; i < playlists.length; i++) {
+        if (playlists[i].id === id) return playlists[i];
+      }
+      return null;
+    }
+
+    var hlsLoadingPromise = null;
+    function ensureHlsLoaded() {
+      if (typeof Hls !== 'undefined') return Promise.resolve(true);
+      if (hlsLoadingPromise) return hlsLoadingPromise;
+
+      hlsLoadingPromise = new Promise(function(resolve) {
+        var s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js';
+        s.onload = function() { resolve(true); };
+        s.onerror = function() {
+          hlsLoadingPromise = null;
+          resolve(false);
+        };
+        document.body.appendChild(s);
+      });
+      return hlsLoadingPromise;
+    }
+
+    function renderPlaylistDropdown() {
+      var sel = document.getElementById('playlistSelect');
+      sel.innerHTML = '';
+      for (var i = 0; i < playlists.length; i++) {
+        var opt = document.createElement('option');
+        opt.value = playlists[i].id;
+        opt.textContent = playlists[i].name;
+        if (playlists[i].id === activePlId) opt.selected = true;
+        sel.appendChild(opt);
+      }
+      var offOpt = document.createElement('option');
+      offOpt.value = 'offline_mode';
+      offOpt.textContent = '📁 Offline Local Videos (' + offlineChannels.length + ')';
+      if (activePlId === 'offline_mode') offOpt.selected = true;
+      sel.appendChild(offOpt);
+    }
+
+    function changePlaylist(id) {
+      activePlId = id;
+      setStore('iptv_active_v9', id);
+      selectedCategory = 'All';
+      loadPlaylist();
+    }
+
+    function loadPlaylist() {
+      if (activePlId === 'offline_mode') {
+        currentChannels = offlineChannels;
+        renderCategories();
+        renderChannels();
+        return;
+      }
+
+      var pl = getPlaylistById(activePlId) || playlists[0];
+      if (!pl) return;
+      activePlId = pl.id;
+
+      if (pl.channels && pl.channels.length > 0) {
+        currentChannels = pl.channels;
+        renderCategories();
+        renderChannels();
+      } else if (pl.url) {
+        notify('⏳ Loading M3U link...');
+        fetch(pl.url)
+          .then(function(r) { return r.text(); })
+          .then(function(txt) {
+            var parsed = parseM3U(txt);
+            if (!parsed.length) throw new Error('Empty');
+            pl.channels = parsed;
+            setStore('iptv_pl_v9', playlists);
+            currentChannels = parsed;
+            renderCategories();
+            renderChannels();
+            notify('✅ Loaded ' + parsed.length + ' channels');
+          })
+          .catch(function() {
+            fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(pl.url))
+              .then(function(r) { return r.text(); })
+              .then(function(txt) {
+                var parsed = parseM3U(txt);
+                pl.channels = parsed;
+                setStore('iptv_pl_v9', playlists);
+                currentChannels = parsed;
+                renderCategories();
+                renderChannels();
+                notify('✅ Loaded ' + parsed.length + ' channels');
+              })
+              .catch(function() {
+                notify('❌ Link blocked/offline. Select local .m3u file or paste text.');
+              });
+          });
+      }
+    }
+
+    function openPlaylistModal() {
+      renderSavedPlaylists();
+      document.getElementById('playlistModal').classList.add('open');
+    }
+
+    function closePlaylistModal() {
+      document.getElementById('playlistModal').classList.remove('open');
+    }
+
+    function renderSavedPlaylists() {
+      var box = document.getElementById('savedPlaylists');
+      box.innerHTML = '';
+      for (var i = 0; i < playlists.length; i++) {
+        (function(pl) {
+          var div = document.createElement('div');
+          div.className = 'playlist-item';
+          var count = pl.channels ? pl.channels.length + ' channels' : pl.url;
+          div.innerHTML = '<div><strong>' + pl.name + '</strong><br><small style="opacity:0.75">' + count + '</small></div>';
+          var btns = document.createElement('div');
+          btns.style.display = 'flex';
+          btns.style.gap = '6px';
+
+          var openB = document.createElement('button');
+          openB.type = 'button';
+          openB.textContent = 'Open';
+          openB.onclick = function() {
+            changePlaylist(pl.id);
+            renderPlaylistDropdown();
+            closePlaylistModal();
+          };
+          btns.appendChild(openB);
+
+          var dlB = document.createElement('button');
+          dlB.type = 'button';
+          dlB.className = 'btn-success';
+          dlB.title = 'Is Playlist ko .M3U file mein download karein';
+          dlB.textContent = '📥 .M3U';
+          dlB.onclick = function() {
+            if (pl.channels && pl.channels.length) {
+              triggerM3uFileDownload(buildM3uString(pl.channels), pl.name + '.m3u');
+            } else {
+              notify('⚠️ Pehle playlist open karke load karein.');
+            }
+          };
+          btns.appendChild(dlB);
+
+          if (!pl.builtin) {
+            var delB = document.createElement('button');
+            delB.type = 'button';
+            delB.className = 'btn-danger';
+            delB.textContent = '🗑️';
+            delB.onclick = function() {
+              playlists = playlists.filter(function(x) { return x.id !== pl.id; });
+              setStore('iptv_pl_v9', playlists);
+              if (activePlId === pl.id) changePlaylist(playlists[0].id);
+              renderPlaylistDropdown();
+              renderSavedPlaylists();
+            };
+            btns.appendChild(delB);
+          }
+          div.appendChild(btns);
+          box.appendChild(div);
+        })(playlists[i]);
+      }
+    }
+
+    function saveNewPlaylist() {
+      var name = document.getElementById('plNameInput').value.trim() || ('Playlist ' + (playlists.length + 1));
+      var url = document.getElementById('plUrlInput').value.trim();
+      var raw = document.getElementById('plRawInput').value.trim();
+      var fileEl = document.getElementById('plFileInput');
+      var file = fileEl.files && fileEl.files[0];
+
+      if (!url && !raw && !file) {
+        notify('⚠️ Enter URL, choose .m3u file, or paste text!');
+        return;
+      }
+
+      var id = 'pl_' + Date.now();
+      var finishAdd = function(channels) {
+        playlists.push({ id: id, name: name, url: url, channels: channels });
+        setStore('iptv_pl_v9', playlists);
+        document.getElementById('plNameInput').value = '';
+        document.getElementById('plUrlInput').value = '';
+        document.getElementById('plRawInput').value = '';
+        fileEl.value = '';
+        closePlaylistModal();
+        changePlaylist(id);
+        renderPlaylistDropdown();
+      };
+
+      if (file) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          var parsed = parseM3U(e.target.result);
+          finishAdd(parsed);
+          notify('✅ Added ' + parsed.length + ' channels from file!');
+        };
+        reader.readAsText(file);
+      } else if (raw) {
+        var parsedRaw = parseM3U(raw);
+        finishAdd(parsedRaw);
+        notify('✅ Added ' + parsedRaw.length + ' channels!');
+      } else {
+        finishAdd([]);
+      }
+    }
+
+    function openDirectOfflinePlayer() {
+      if (offlineChannels.length > 0) {
+        changePlaylist('offline_mode');
+        renderPlaylistDropdown();
+        openPlayer(offlineChannels[offlineChannels.length - 1]);
+      } else {
+        var inp = document.getElementById('inPlayerFileInput');
+        if (inp) inp.click();
+      }
+    }
+
+    function handleOfflineFiles(input, autoPlayNow) {
+      var files = input.files;
+      if (!files || !files.length) return;
+      var newVideos = [];
+
+      for (var i = 0; i < files.length; i++) {
+        (function(file) {
+          var lower = file.name.toLowerCase();
+          if (lower.slice(-4) === '.m3u' || lower.slice(-5) === '.m3u8') {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+              var id = 'm3u_' + Date.now() + '_' + Math.floor(Math.random() * 100);
+              var parsed = parseM3U(e.target.result);
+              playlists.push({ id: id, name: '📄 ' + file.name, channels: parsed });
+              setStore('iptv_pl_v9', playlists);
+              changePlaylist(id);
+              renderPlaylistDropdown();
+              notify('✅ Loaded ' + parsed.length + ' channels!');
+            };
+            reader.readAsText(file);
+          } else {
+            var blobUrl = URL.createObjectURL(file);
+            var sizeMB = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+            var item = {
+              id: 'off_' + Date.now() + '_' + newVideos.length,
+              name: file.name,
+              category: 'Offline (' + sizeMB + ')',
+              url: blobUrl,
+              isOffline: true
+            };
+            offlineChannels.push(item);
+            newVideos.push(item);
+          }
+        })(files[i]);
+      }
+
+      if (newVideos.length > 0) {
+        onlyFavs = false;
+        document.getElementById('favFilterBtn').classList.remove('btn-primary');
+        changePlaylist('offline_mode');
+        renderPlaylistDropdown();
+        openPlayer(newVideos[0]);
+        notify('🎬 Playing Offline Video: ' + newVideos[0].name);
+      }
+      input.value = '';
+    }
+
+    function renderCategories() {
+      var bar = document.getElementById('categoryBar');
+      var cats = ['All'];
+      for (var i = 0; i < currentChannels.length; i++) {
+        var c = currentChannels[i].category || 'General';
+        if (cats.indexOf(c) === -1) cats.push(c);
+      }
+      bar.innerHTML = '';
+      for (var j = 0; j < cats.length; j++) {
+        (function(cat) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cat-pill' + (selectedCategory === cat ? ' btn-primary' : '');
+          btn.textContent = cat;
+          btn.onclick = function() {
+            selectedCategory = cat;
+            renderCategories();
+            renderChannels();
+          };
+          bar.appendChild(btn);
+        })(cats[j]);
+      }
+    }
+
+    function toggleFav(ch, ev) {
+      if (ev) ev.stopPropagation();
+      var idx = -1;
+      for (var i = 0; i < favorites.length; i++) {
+        if (favorites[i].url === ch.url) { idx = i; break; }
+      }
+      if (idx > -1) {
+        favorites.splice(idx, 1);
+        notify('💔 Removed from Favorites');
+      } else {
+        favorites.push(ch);
+        notify('⭐ Added to Favorites');
+      }
+      setStore('iptv_fav_v9', favorites);
+      document.getElementById('favCount').textContent = favorites.length;
+      renderChannels();
+      updateModalFav();
+    }
+
+    function toggleCurrentFav() {
+      if (currentChannel) toggleFav(currentChannel);
+    }
+
+    function updateModalFav() {
+      if (!currentChannel) return;
+      var isF = favorites.some(function(f) { return f.url === currentChannel.url; });
+      var b = document.getElementById('modalFavBtn');
+      b.textContent = isF ? '★ Favorited' : '☆ Favorite';
+      b.classList.toggle('btn-primary', isF);
+    }
+
+    function toggleFavFilter() {
+      onlyFavs = !onlyFavs;
+      document.getElementById('favFilterBtn').classList.toggle('btn-primary', onlyFavs);
+      renderChannels();
+    }
+
+    function renderChannels() {
+      var grid = document.getElementById('channelGrid');
+      var q = document.getElementById('searchInput').value.toLowerCase().trim();
+      var list = onlyFavs ? favorites : currentChannels;
+
+      var filtered = [];
+      for (var i = 0; i < list.length; i++) {
+        var ch = list[i];
+        if (!onlyFavs && selectedCategory !== 'All' && (ch.category || 'General') !== selectedCategory) continue;
+        if (q && ch.name.toLowerCase().indexOf(q) === -1) continue;
+        filtered.push(ch);
+      }
+
+      displayedChannels = filtered;
+      document.getElementById('channelStats').textContent = filtered.length + ' channel(s)';
+      grid.innerHTML = '';
+
+      if (!filtered.length) {
+        grid.innerHTML =
+          '<div style="grid-column:1/-1; text-align:center; padding:40px 16px;">' +
+          '<p style="opacity:0.8; margin-bottom:14px;">📺 Yahan abhi koi channel ya offline video nahi hai.</p>' +
+          '<button type="button" class="btn-success" onclick="document.getElementById(\'inPlayerFileInput\').click()">📂 Phone/PC se Offline Video Chunein</button>' +
+          '</div>';
+        return;
+      }
+
+      for (var j = 0; j < filtered.length; j++) {
+        (function(ch) {
+          var isF = favorites.some(function(f) { return f.url === ch.url; });
+          var card = document.createElement('div');
+          card.className = 'channel-card';
+          card.onclick = function() { openPlayer(ch); };
+
+          var favB = document.createElement('button');
+          favB.type = 'button';
+          favB.className = 'fav-btn' + (isF ? ' active' : '');
+          favB.textContent = isF ? '★' : '☆';
+          favB.onclick = function(e) { toggleFav(ch, e); };
+
+          var logoDiv = document.createElement('div');
+          logoDiv.className = 'ch-logo';
+          var initText = ch.isOffline ? '🎬' : ch.name.slice(0, 2).toUpperCase();
+          if (ch.logo) {
+            var img = document.createElement('img');
+            img.src = ch.logo;
+            img.onerror = function() { logoDiv.textContent = initText; };
+            logoDiv.appendChild(img);
+          } else {
+            logoDiv.textContent = initText;
+          }
+
+          var nameDiv = document.createElement('div');
+          nameDiv.className = 'ch-name';
+          nameDiv.textContent = ch.name;
+
+          var catDiv = document.createElement('div');
+          catDiv.className = 'ch-cat';
+          catDiv.textContent = ch.category || 'Live';
+
+          card.appendChild(favB);
+          card.appendChild(logoDiv);
+          card.appendChild(nameDiv);
+          card.appendChild(catDiv);
+          grid.appendChild(card);
+        })(filtered[j]);
+      }
+    }
+
+    function playQuickUrl() {
+      var u = document.getElementById('quickUrlInput').value.trim();
+      if (!u) return notify('⚠️ Paste a video/stream URL first.');
+      openPlayer({ id: 'q_' + Date.now(), name: 'Direct Stream', category: 'Custom', url: u });
+    }
+
+    function updatePlayPauseButtons() {
+      var v = document.getElementById('videoPlayer');
+      var mainBtn = document.getElementById('mainPlayPauseBtn');
+      var ovBtn = document.getElementById('overlayPlayBtn');
+      var label = v.paused ? '▶ Play' : '⏸ Pause';
+      if (mainBtn) mainBtn.textContent = label;
+      if (ovBtn) ovBtn.textContent = label;
+    }
+
+    function togglePlayPause() {
+      var v = document.getElementById('videoPlayer');
+      if (v.paused) {
+        v.play().catch(function() {});
+      } else {
+        v.pause();
+      }
+      updatePlayPauseButtons();
+      pokeVideoOverlay();
+    }
+
+    function seekVideo(seconds) {
+      var v = document.getElementById('videoPlayer');
+      try {
+        var target = (v.currentTime || 0) + seconds;
+        if (target < 0) target = 0;
+        if (v.duration && isFinite(v.duration) && target > v.duration) {
+          target = v.duration;
+        }
+        v.currentTime = target;
+        notify(seconds > 0 ? '⏩ +10s Aage' : '⏪ -10s Piche');
+      } catch (e) {
+        notify('⚠️ Live stream par seek uplabdh nahi hai.');
+      }
+      pokeVideoOverlay();
+    }
+
+    function changePlaybackSpeed(rate) {
+      var v = document.getElementById('videoPlayer');
+      var r = parseFloat(rate) || 1;
+      v.playbackRate = r;
+      notify('⚡ Speed: ' + r + 'x');
+    }
+
+    function getActiveChannelPool() {
+      if (displayedChannels && displayedChannels.length > 0) return displayedChannels;
+      return currentChannels || [];
+    }
+
+    function updateChannelPositionBadge() {
+      var badge = document.getElementById('playerPosBadge');
+      if (!badge || !currentChannel) return;
+      var pool = getActiveChannelPool();
+      var idx = -1;
+      for (var i = 0; i < pool.length; i++) {
+        if (pool[i].url === currentChannel.url && pool[i].name === currentChannel.name) {
+          idx = i;
+          break;
+        }
+      }
+      if (idx === -1) {
+        for (var j = 0; j < pool.length; j++) {
+          if (pool[j].url === currentChannel.url) { idx = j; break; }
+        }
+      }
+      badge.textContent = idx !== -1 ? '(' + (idx + 1) + '/' + pool.length + ')' : '';
+    }
+
+    function playAdjacentChannel(step) {
+      var pool = getActiveChannelPool();
+      if (!pool.length) {
+        notify('⚠️ Koi aur channel/video list mein nahi hai.');
+        return;
+      }
+      var idx = -1;
+      if (currentChannel) {
+        for (var i = 0; i < pool.length; i++) {
+          if (pool[i].url === currentChannel.url && pool[i].name === currentChannel.name) {
+            idx = i;
+            break;
+          }
+        }
+        if (idx === -1) {
+          for (var j = 0; j < pool.length; j++) {
+            if (pool[j].url === currentChannel.url) { idx = j; break; }
+          }
+        }
+      }
+      var nextIdx = idx === -1 ? 0 : (idx + step + pool.length) % pool.length;
+      var nextCh = pool[nextIdx];
+      notify((step > 0 ? '⏭ Agla: ' : '⏮ Pichhla: ') + nextCh.name);
+      openPlayer(nextCh);
+    }
+
+    function pokeVideoOverlay() {
+      var box = document.getElementById('videoBox');
+      if (!box) return;
+      box.classList.add('show-overlay');
+      clearTimeout(overlayHideTimer);
+      overlayHideTimer = setTimeout(function() {
+        var v = document.getElementById('videoPlayer');
+        if (v && !v.paused) {
+          box.classList.remove('show-overlay');
+        }
+      }, 3200);
+    }
+
+    function initWebAudioGraph() {
+      if (audioCtx) return true;
+      try {
+        var v = document.getElementById('videoPlayer');
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+        sourceNode = audioCtx.createMediaElementSource(v);
+        splitterNode = audioCtx.createChannelSplitter(2);
+        mergerNode = audioCtx.createChannelMerger(2);
+        leftGain = audioCtx.createGain();
+        rightGain = audioCtx.createGain();
+        boostGainNode = audioCtx.createGain();
+
+        sourceNode.connect(splitterNode);
+        splitterNode.connect(leftGain, 0);
+        splitterNode.connect(rightGain, 1);
+
+        leftGain.connect(mergerNode, 0, 0);
+        rightGain.connect(mergerNode, 0, 1);
+
+        mergerNode.connect(boostGainNode);
+        boostGainNode.connect(audioCtx.destination);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function setAppVolume(percent, silent) {
+      var v = document.getElementById('videoPlayer');
+      var pct = Math.max(0, Math.min(400, parseInt(percent, 10) || 0));
+      currentVolPercent = pct;
+
+      var slider = document.getElementById('volRange');
+      var badge = document.getElementById('volValueBadge');
+      var muteB = document.getElementById('muteBtn');
+
+      if (slider && parseInt(slider.value, 10) !== pct) {
+        slider.value = pct;
+      }
+      if (badge) {
+        badge.textContent = pct + '%';
+        badge.classList.toggle('boost-active', pct > 100);
+      }
+      if (slider) {
+        slider.classList.toggle('boosted', pct > 100);
+      }
+
+      if (pct === 0) {
+        v.muted = true;
+        if (muteB) muteB.textContent = '🔇';
+      } else {
+        v.muted = false;
+        lastVolBeforeMute = pct;
+        if (muteB) muteB.textContent = pct > 100 ? '📢' : (pct < 50 ? '🔉' : '🔊');
+      }
+
+      if (pct <= 100) {
+        v.volume = pct / 100;
+        if (boostGainNode) {
+          boostGainNode.gain.value = 1.0;
+        }
+      } else {
+        v.volume = 1.0;
+        if (initWebAudioGraph()) {
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          boostGainNode.gain.value = pct / 100;
+        }
+      }
+
+      if (!silent && (pct === 100 || pct === 150 || pct === 200 || pct === 300 || pct === 400)) {
+        notify((pct > 100 ? '🚀 Volume Boost: ' : '🔊 Volume: ') + pct + '%');
+      }
+    }
+
+    function toggleMute() {
+      if (currentVolPercent > 0) {
+        lastVolBeforeMute = currentVolPercent;
+        setAppVolume(0, true);
+        notify('🔇 Muted');
+      } else {
+        var restore = lastVolBeforeMute > 0 ? lastVolBeforeMute : 100;
+        setAppVolume(restore, true);
+        notify('🔊 Unmuted (' + restore + '%)');
+      }
+    }
+
+    var LANG_NAMES = {
+      en: 'English', eng: 'English',
+      hi: 'Hindi (हिंदी)', hin: 'Hindi (हिंदी)',
+      ta: 'Tamil (தமிழ்)', tam: 'Tamil (தமிழ்)',
+      te: 'Telugu (తెలుగు)', tel: 'Telugu (తెలుగు)',
+      ml: 'Malayalam', mal: 'Malayalam',
+      kn: 'Kannada', kan: 'Kannada',
+      bn: 'Bengali (বাংলা)', ben: 'Bengali (বাংলা)',
+      mr: 'Marathi (मराठी)', mar: 'Marathi (मराठी)',
+      gu: 'Gujarati (ગુજરાતી)', guj: 'Gujarati (ગુજરાતી)',
+      pa: 'Punjabi', pan: 'Punjabi',
+      ur: 'Urdu', urd: 'Urdu',
+      es: 'Spanish (Español)', spa: 'Spanish (Español)',
+      fr: 'French (Français)', fre: 'French (Français)', fra: 'French (Français)',
+      de: 'German (Deutsch)', ger: 'German (Deutsch)', deu: 'German (Deutsch)',
+      it: 'Italian', ita: 'Italian',
+      ru: 'Russian', rus: 'Russian',
+      pt: 'Portuguese', por: 'Portuguese',
+      ar: 'Arabic', ara: 'Arabic',
+      ja: 'Japanese', jpn: 'Japanese',
+      ko: 'Korean', kor: 'Korean',
+      zh: 'Chinese', zho: 'Chinese', chi: 'Chinese'
+    };
+
+    function formatTrackLabel(track, idx) {
+      var parts = [];
+      var rawLang = (track.lang || track.language || '').toLowerCase().trim();
+      var fullLang = LANG_NAMES[rawLang] || '';
+      if (track.name && track.name.trim()) {
+        parts.push(track.name.trim());
+      } else if (track.label && track.label.trim()) {
+        parts.push(track.label.trim());
+      }
+      if (fullLang && parts.join(' ').toLowerCase().indexOf(fullLang.toLowerCase()) === -1) {
+        parts.push(fullLang);
+      } else if (rawLang && !parts.length) {
+        parts.push(rawLang.toUpperCase());
+      }
+      if (!parts.length) {
+        parts.push('Audio Track ' + (idx + 1));
+      }
+      return '🔊 ' + parts.join(' - ');
+    }
+
+    function getAlternateChannelFeeds(ch) {
+      if (!ch || !ch.name) return [];
+      var baseName = ch.name
+        .replace(/\(.*?\)|\[.*?\]/g, '')
+        .replace(/\b(hindi|english|tamil|telugu|kannada|malayalam|bengali|marathi|gujarati|hd|sd|fhd|4k)\b/gi, '')
+        .trim()
+        .toLowerCase();
+      if (baseName.length < 3) return [];
+      var matches = [];
+      for (var i = 0; i < currentChannels.length; i++) {
+        var item = currentChannels[i];
+        var itemClean = item.name.toLowerCase();
+        if (item.url !== ch.url && itemClean.indexOf(baseName) !== -1) {
+          matches.push(item);
+        }
+      }
+      return matches.slice(0, 8);
+    }
+
+    function openPlayer(ch) {
+      currentChannel = ch;
+      document.getElementById('playerTitle').textContent = ch.name;
+      document.getElementById('playerModal').classList.add('open');
+      updateModalFav();
+      updateChannelPositionBadge();
+      pokeVideoOverlay();
+
+      var v = document.getElementById('videoPlayer');
+      document.getElementById('audioSelect').innerHTML = '<option value="0">🔊 Audio: Track 1 (Default)</option>';
+      document.getElementById('audioModeSelect').value = 'stereo';
+      switchStereoChannel('stereo', true);
+      document.getElementById('subSelect').innerHTML = '<option value="-1">💬 Sub: Off</option>';
+      document.getElementById('qualSelect').innerHTML = '<option value="-1">⚙️ Quality: Auto</option>';
+      document.getElementById('speedSelect').value = '1';
+      v.playbackRate = 1;
+
+      setAppVolume(currentVolPercent, true);
+
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+
+      var isHls = !ch.isOffline && ch.url.toLowerCase().indexOf('.m3u8') !== -1;
+
+      if (isHls) {
+        ensureHlsLoaded().then(function(loaded) {
+          if (loaded && typeof Hls !== 'undefined' && Hls.isSupported()) {
+            hlsInstance = new Hls({
+              enableWorker: true
+            });
+            hlsInstance.loadSource(ch.url);
+            hlsInstance.attachMedia(v);
+
+            hlsInstance.on(Hls.Events.MANIFEST_PARSED, function() {
+              loadHlsTracks();
+              v.play().catch(function() {});
+              updatePlayPauseButtons();
+            });
+
+            hlsInstance.on(Hls.Events.AUDIO_TRACKS_UPDATED, function() {
+              loadHlsTracks();
+            });
+
+            hlsInstance.on(Hls.Events.AUDIO_TRACK_SWITCHED, function(ev, data) {
+              var aSel = document.getElementById('audioSelect');
+              if (aSel && String(aSel.value) !== String(data.id)) {
+                aSel.value = String(data.id);
+              }
+              var trackList = hlsInstance.audioTracks || [];
+              var chosen = trackList[data.id];
+              if (chosen) {
+                notify('🔊 Language switched: ' + (chosen.name || chosen.lang || ('Track ' + (data.id + 1))));
+              }
+            });
+
+            hlsInstance.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, function() {
+              loadHlsTracks();
+            });
+          } else {
+            playNativeStream(v, ch);
+          }
+        });
+      } else {
+        playNativeStream(v, ch);
+      }
+    }
+
+    function playNativeStream(v, ch) {
+      v.src = ch.url;
+      v.load();
+      v.onloadedmetadata = function() {
+        populateNativeAudioDropdown(v, ch);
+        v.play().catch(function() {});
+        updatePlayPauseButtons();
+      };
+      setTimeout(function() {
+        populateNativeAudioDropdown(v, ch);
+      }, 800);
+    }
+
+    function populateNativeAudioDropdown(v, ch) {
+      var aSel = document.getElementById('audioSelect');
+      aSel.innerHTML = '';
+
+      if (v.audioTracks && v.audioTracks.length > 0) {
+        for (var i = 0; i < v.audioTracks.length; i++) {
+          var t = v.audioTracks[i];
+          var o = document.createElement('option');
+          o.value = 'native_' + i;
+          o.textContent = formatTrackLabel(t, i);
+          if (t.enabled) o.selected = true;
+          aSel.appendChild(o);
+        }
+      } else {
+        var defOpt = document.createElement('option');
+        defOpt.value = 'default';
+        defOpt.textContent = '🔊 Audio: Track 1 (Main)';
+        aSel.appendChild(defOpt);
+      }
+
+      var altFeeds = getAlternateChannelFeeds(ch);
+      if (altFeeds.length > 0) {
+        for (var j = 0; j < altFeeds.length; j++) {
+          var alt = altFeeds[j];
+          var altOpt = document.createElement('option');
+          altOpt.value = 'alt_' + j;
+          altOpt.textContent = '🔄 Switch Feed: ' + alt.name;
+          aSel.appendChild(altOpt);
+        }
+      }
+    }
+
+    function loadHlsTracks() {
+      if (!hlsInstance) return;
+      var aSel = document.getElementById('audioSelect');
+      var tracks = hlsInstance.audioTracks || [];
+      aSel.innerHTML = '';
+
+      if (tracks.length > 0) {
+        for (var i = 0; i < tracks.length; i++) {
+          var o = document.createElement('option');
+          o.value = String(i);
+          o.textContent = formatTrackLabel(tracks[i], i);
+          if (i === hlsInstance.audioTrack) o.selected = true;
+          aSel.appendChild(o);
+        }
+      } else {
+        var dOpt = document.createElement('option');
+        dOpt.value = '0';
+        dOpt.textContent = '🔊 Audio: Track 1 (Single Stream)';
+        aSel.appendChild(dOpt);
+      }
+
+      var altFeeds = getAlternateChannelFeeds(currentChannel);
+      if (altFeeds.length > 0) {
+        for (var k = 0; k < altFeeds.length; k++) {
+          var altOpt = document.createElement('option');
+          altOpt.value = 'alt_' + k;
+          altOpt.textContent = '🔄 Switch Feed: ' + altFeeds[k].name;
+          aSel.appendChild(altOpt);
+        }
+      }
+
+      var sSel = document.getElementById('subSelect');
+      if (hlsInstance.subtitleTracks && hlsInstance.subtitleTracks.length) {
+        sSel.innerHTML = '<option value="-1">💬 Sub: Off</option>';
+        hlsInstance.subtitleTracks.forEach(function(t, i) {
+          var o = document.createElement('option');
+          o.value = i;
+          o.textContent = '💬 ' + (t.name || t.lang || ('Sub ' + (i + 1)));
+          if (i === hlsInstance.subtitleTrack) o.selected = true;
+          sSel.appendChild(o);
+        });
+      }
+
+      var qSel = document.getElementById('qualSelect');
+      if (hlsInstance.levels && hlsInstance.levels.length) {
+        qSel.innerHTML = '<option value="-1">⚙️ Quality: Auto</option>';
+        hlsInstance.levels.forEach(function(l, i) {
+          var o = document.createElement('option');
+          o.value = i;
+          o.textContent = '⚙️ ' + (l.height ? l.height + 'p' : 'Level ' + (i + 1));
+          if (i === hlsInstance.currentLevel) o.selected = true;
+          qSel.appendChild(o);
+        });
+      }
+    }
+
+    function switchAudio(val) {
+      var v = document.getElementById('videoPlayer');
+
+      if (String(val).indexOf('alt_') === 0) {
+        var altIdx = parseInt(String(val).replace('alt_', ''), 10);
+        var altFeeds = getAlternateChannelFeeds(currentChannel);
+        if (altFeeds[altIdx]) {
+          notify('🔄 Switching to ' + altFeeds[altIdx].name + '...');
+          openPlayer(altFeeds[altIdx]);
+        }
+        return;
+      }
+
+      if (String(val).indexOf('native_') === 0) {
+        var natIdx = parseInt(String(val).replace('native_', ''), 10);
+        if (v.audioTracks && v.audioTracks.length > 0) {
+          for (var i = 0; i < v.audioTracks.length; i++) {
+            v.audioTracks[i].enabled = (i === natIdx);
+          }
+          var curTime = v.currentTime;
+          v.currentTime = Math.max(0, curTime - 0.05);
+          notify('🔊 Switched to Audio Track ' + (natIdx + 1));
+        }
+        return;
+      }
+
+      var idx = parseInt(val, 10);
+      if (hlsInstance && !isNaN(idx) && idx >= 0) {
+        if (hlsInstance.audioTracks && hlsInstance.audioTracks.length > 1) {
+          hlsInstance.audioTrack = idx;
+          var pos = v.currentTime;
+          if (!v.paused && pos > 0.2) {
+            v.currentTime = pos + 0.01;
+          }
+        } else {
+          notify('ℹ️ Is channel mein 1 hi audio track hai. Dual-audio ke liye bagal wala 🎧 Mode try karein.');
+        }
+      }
+    }
+
+    function switchStereoChannel(mode, silent) {
+      if (mode === 'stereo' && !audioCtx) return;
+      if (!initWebAudioGraph()) {
+        if (!silent) notify('⚠️ Audio mode routing blocked on this stream.');
+        return;
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      try {
+        leftGain.disconnect();
+        rightGain.disconnect();
+
+        if (mode === 'left') {
+          leftGain.connect(mergerNode, 0, 0);
+          leftGain.connect(mergerNode, 0, 1);
+          if (!silent) notify('🎧 Left Audio (Language 1) active on both speakers');
+        } else if (mode === 'right') {
+          rightGain.connect(mergerNode, 0, 0);
+          rightGain.connect(mergerNode, 0, 1);
+          if (!silent) notify('🎧 Right Audio (Language 2) active on both speakers');
+        } else {
+          leftGain.connect(mergerNode, 0, 0);
+          rightGain.connect(mergerNode, 0, 1);
+          if (!silent) notify('🎧 Normal Stereo Mode');
+        }
+      } catch (e) {}
+    }
+
+    function closePlayer() {
+      if (isRec) toggleRecording();
+      var v = document.getElementById('videoPlayer');
+      v.pause();
+      v.removeAttribute('src');
+      v.load();
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+      document.getElementById('playerModal').classList.remove('open');
+    }
+
+    function switchSub(idx) {
+      if (hlsInstance) {
+        hlsInstance.subtitleTrack = parseInt(idx, 10);
+        notify(parseInt(idx, 10) === -1 ? '💬 Subtitles Off' : '💬 Subtitles Enabled');
+      }
+    }
+
+    function switchQuality(idx) {
+      if (hlsInstance) {
+        hlsInstance.currentLevel = parseInt(idx, 10);
+        notify('⚙️ Video quality updated');
+      }
+    }
+
+    function togglePiP() {
+      var v = document.getElementById('videoPlayer');
+      if (document.pictureInPictureElement) document.exitPictureInPicture();
+      else if (v.requestPictureInPicture) v.requestPictureInPicture().catch(function() { notify('⚠️ Play video first.'); });
+    }
+
+    function toggleFull() {
+      var v = document.getElementById('videoPlayer');
+      var box = document.getElementById('videoBox');
+      if (!document.fullscreenElement) {
+        if (box.requestFullscreen) box.requestFullscreen();
+        else if (v.requestFullscreen) v.requestFullscreen();
+        else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    function toggleRecording() {
+      var v = document.getElementById('videoPlayer');
+      if (!isRec) {
+        try {
+          var stream = v.captureStream ? v.captureStream() : v.mozCaptureStream();
+          recChunks = [];
+          recorder = new MediaRecorder(stream);
+          recorder.ondataavailable = function(e) { if (e.data && e.data.size) recChunks.push(e.data); };
+          recorder.onstop = function() {
+            var blob = new Blob(recChunks, { type: 'video/webm' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'IPTV_Rec_' + Date.now() + '.webm';
+            a.click();
+            notify('💾 Recording downloaded!');
+          };
+          recorder.start(1000);
+          isRec = true;
+          recSec = 0;
+          document.getElementById('recBtn').textContent = '⏹ Stop & Save';
+          document.getElementById('recBadge').classList.add('active');
+          recTimerId = setInterval(function() {
+            recSec++;
+            var m = String(Math.floor(recSec / 60)).padStart(2, '0');
+            var s = String(recSec % 60).padStart(2, '0');
+            document.getElementById('recTimer').textContent = m + ':' + s;
+          }, 1000);
+          notify('🔴 Recording started...');
+        } catch (e) {
+          notify('⚠️ Recording blocked by stream security.');
+        }
+      } else {
+        if (recorder && recorder.state !== 'inactive') recorder.stop();
+        isRec = false;
+        clearInterval(recTimerId);
+        document.getElementById('recBtn').textContent = '⏺ Record';
+        document.getElementById('recBadge').classList.remove('active');
+      }
+    }
+
+    function takeSnapshot() {
+      try {
+        var v = document.getElementById('videoPlayer');
+        var c = document.createElement('canvas');
+        c.width = v.videoWidth || 1280;
+        c.height = v.videoHeight || 720;
+        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        c.toBlob(function(blob) {
+          var u = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = u;
+          a.download = 'Snap_' + Date.now() + '.png';
+          a.click();
+          notify('📸 Snapshot saved!');
+        });
+      } catch (e) {
+        notify('⚠️ Snapshot blocked by stream security.');
+      }
+    }
+
+    function toggleTheme() {
+      var isLight = document.body.classList.toggle('light-mode');
+      var mode = isLight ? 'light' : 'dark';
+      setStore('iptv_theme_v9', mode);
+      document.getElementById('themeBtn').textContent = isLight ? '🌙 Dark' : '☀️ Light';
+    }
+
+    var vidEl = document.getElementById('videoPlayer');
+    vidEl.addEventListener('play', function() {
+      updatePlayPauseButtons();
+      pokeVideoOverlay();
+    });
+    vidEl.addEventListener('pause', function() {
+      updatePlayPauseButtons();
+      var box = document.getElementById('videoBox');
+      if (box) box.classList.add('show-overlay');
+    });
+
+    document.addEventListener('keydown', function(e) {
+      var modal = document.getElementById('playerModal');
+      if (!modal || !modal.classList.contains('open')) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); seekVideo(-10); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); seekVideo(10); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setAppVolume(currentVolPercent + 10); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); setAppVolume(currentVolPercent - 10); }
+      else if (e.key === ' ') { e.preventDefault(); togglePlayPause(); }
+      else if (e.key === 'PageUp') { e.preventDefault(); playAdjacentChannel(-1); }
+      else if (e.key === 'PageDown') { e.preventDefault(); playAdjacentChannel(1); }
+    });
+
+    var savedMode = getStore('iptv_theme_v9', getStore('iptv_theme_v8', 'dark'));
+    if (savedMode === 'light') {
+      document.body.classList.add('light-mode');
+      document.getElementById('themeBtn').textContent = '🌙 Dark';
+    }
+    document.getElementById('favCount').textContent = favorites.length;
+    renderPlaylistDropdown();
+    loadPlaylist();
+    ensureHlsLoaded();
+  </script>
 </body>
 </html>
